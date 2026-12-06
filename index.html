@@ -18,16 +18,24 @@ button:disabled{opacity:.5}textarea{width:100%;box-sizing:border-box}
 .tw{overflow:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #2c4a73;padding:4px;min-width:110px}
 th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background:#244a78;outline:1px solid #22d3ee}
 #st{color:#facc15}
-</style></head><body><div class="w">
+#demoBar{background:#7c2d12;color:#ffe4c7;border-bottom:2px solid #f59e0b;padding:9px 12px;font-size:13px;line-height:1.7}
+#demoBar b{color:#fde68a}
+.disc{background:#132a44;border:1px solid #2c4a73;border-right:3px solid #22d3ee;border-radius:6px;padding:7px 9px;margin:7px 0;font-size:12px;line-height:1.75;color:#bcd2ea}
+.disc b{color:#7dd3fc}
+#keysaveWrap{display:flex;align-items:flex-start;gap:7px;margin:9px 0;font-size:12px;color:#bcd2ea;cursor:pointer;line-height:1.6}#keysaveWrap input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0 0}
+@media (max-width:700px){body{padding:8px}h1{font-size:20px;line-height:1.4}.c{padding:8px}input,select,textarea{max-width:100%;box-sizing:border-box}input[size]{width:100%}button{margin:2px 0}.disc{font-size:11.5px}#demoBar{font-size:12px;padding:8px 10px}#qnav a{display:inline-block;margin:2px 0 2px 10px}}
+</style></head><body><div id="demoBar" role="note"><b>نسخة تجريبية (بيانات تجريبية)</b> — اللي بيظهر هنا من غير ملفك بيانات وهمية للتجربة. ارفع ملفك الحقيقي عشان تشتغل على بياناتك.</div><div class="w">
 <h1>محلل ملفات المشروعات وطلبات التغيير (CX)</h1>
-<div class="c"><b>1) إعدادات الذكاء الاصطناعي</b> (المفتاح بيتحفظ في متصفحك بس ومبيتبعتش لأي جهة غير المزوّد اللي تختاره)<br>
+<div class="c"><b>1) إعدادات الذكاء الاصطناعي</b> (المفتاح بيتخزن في المتصفح ده بس — ومبيتبعتش لأي جهة غير المزوّد اللي تختاره)<br>
 <select id="prov"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
 <input id="model" placeholder="الموديل (سيبه فاضي = اختيار تلقائي)" size="18">
 <input id="key" type="password" placeholder="API key" size="30">
-<button onclick="saveCfg()">حفظ</button></div>
+<button onclick="saveCfg()">حفظ</button><br><label id="keysaveWrap"><input type="checkbox" id="keysave" onchange="saveCfg()"><span>احفظ المفتاح في المتصفح — لو مش معلّم، المفتاح بيتشال أول ما تقفل الصفحة</span></label>
+<div class="disc" id="discKey"><b>المفتاح:</b> بيتخزن في المتصفح ده بس، ومش بيتبعت لأي جهة غير المزوّد اللي تختاره. افتراضيًا للجلسة الحالية بس، وبيتحفظ على الجهاز بس لو علّمت على «احفظ المفتاح في المتصفح».</div></div>
 <div class="c"><b>2) ارفع الملف</b> (PDF, DOCX, XLSX, صورة, نص)<br>
 <input type="file" id="f" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.png,.jpg,.jpeg,.webp">
 <button id="go" onclick="run()">حلّل</button> <span id="st"></span>
+<div class="disc" id="discGo"><b>قبل ما تضغط «حلّل»:</b> النص اللي في الملف (أو النص المستخرج من الـPDF/الصورة) بيتبعت كامل للمزوّد اللي انت مختاره — OpenAI أو Google Gemini — عشان يعمل التحليل. مفيش حاجة بتتبعت لأي جهة تانية، ومفيش حاجة بتتحفظ على سيرفر.</div>
 <details><summary>مراجعة النص المستخرج (تقدر تعدله قبل التحليل)</summary><textarea id="txt" rows="8"></textarea></details></div>
 <div class="c" style="padding:8px"><small>انتقال سريع: <span id="qnav"></span></small></div>
 <div id="hnote" style="margin:8px 0;color:#facc15"></div>
@@ -126,8 +134,8 @@ ${cs.length?'- custom: كائن مفاتيحه عناوين الأقسام ال�
 - voice: سكربت صوتي مفصل ومبسط بالعامية المصرية السهلة، مدة إلقائه من دقيقتين لتلات دقايق تقريباً (حوالي 300 إلى 420 كلمة). جمل قصيرة وكلمات بسيطة كأنك بتشرح لزميل مش عارف المشروع، من غير مصطلحات معقدة (لو لازم مصطلح اشرحه في نفس الجملة)، وبدون رموز أو إيموجي أو أقواس أو جداول. يغطي بالترتيب وبتفصيل: 1) نبذة عن المشروع أو الـCR ورقمه وصاحبه وحالته. 2) الوضع كان إيه قبل التغيير ومشكلته. 3) إيه اللي هيتغير بالضبط خطوة خطوة والأنظمة المتأثرة. 4) المواعيد والاعتماديات المهمة. 5) تأثيره على العميل ورحلته وعلى البزنس. 6) أهم المخاطر ونقاط القلق والألم من وجهة نظر الـCX. 7) جملة ختام فيها المطلوب أو الخطوة الجاية. اعتمد فقط على الملف ولا تخترع أرقاماً أو تواريخ، واكتب الأرقام والتواريخ بطريقة سهلة النطق.
 `}
 const $=id=>document.getElementById(id);let row={};
-function loadCfg(){for(const k of['prov','model','key'])$(k).value=localStorage.getItem('cx_'+k)||$(k).value}
-function saveCfg(){for(const k of['prov','model','key'])localStorage.setItem('cx_'+k,$(k).value);st('تم الحفظ')}
+function loadCfg(){for(const k of['prov','model']){const v=localStorage.getItem('cx_'+k)||sessionStorage.getItem('cx_'+k);if(v)$(k).value=v}const keep=localStorage.getItem('cx_keysave')==='1';let kk=sessionStorage.getItem('cx_key')||'';if(keep){kk=localStorage.getItem('cx_key')||kk}else{const old=localStorage.getItem('cx_key');if(old&&!kk){kk=old;sessionStorage.setItem('cx_key',old)}localStorage.removeItem('cx_key')}$('keysave').checked=keep;if(kk)$('key').value=kk}
+function saveCfg(){const keep=$('keysave').checked;for(const k of['prov','model'])localStorage.setItem('cx_'+k,$(k).value);sessionStorage.setItem('cx_key',$('key').value);if(keep){localStorage.setItem('cx_key',$('key').value);localStorage.setItem('cx_keysave','1');st('تم الحفظ — المفتاح محفوظ في المتصفح')}else{localStorage.removeItem('cx_key');localStorage.setItem('cx_keysave','0');st('تم الحفظ للجلسة دي بس — المفتاح هيتمسح لما تقفل الصفحة')}}
 function st(s){$('st').textContent=s}
 async function extract(file){
  const n=file.name.toLowerCase(),buf=await file.arrayBuffer();
