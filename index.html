@@ -74,7 +74,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <button onclick="cp('thm')">نسخ الثيمات</button><button onclick="expThemes()">تصدير Excel</button></div>
 <div class="c" id="c13"><b class="tt">المهمة 13: الأولوية (RICE)</b> <small>(الدرجة = Reach × Impact × Confidence ÷ Effort، وكل رقم تقدر تعدّله)</small>
 <div class="tw"><table id="ptb" dir="ltr"></table></div>
-<button onclick="sortPrio()">رتّب حسب الدرجة</button><button onclick="expPrio()">تصدير Excel</button>
+<button onclick="sortPrio()">رتّب حسب الدرجة</button><button onclick="expPrio()">تصدير Excel</button><button onclick="expBacklog()">تصدير Backlog (Jira/Linear)</button>
 <div><small>Impact: 3 ضخم · 2 عالي · 1 متوسط · 0.5 منخفض · 0.25 ضئيل &nbsp;|&nbsp; Confidence: 1 · 0.8 · 0.5 &nbsp;|&nbsp; Effort: شهور عمل</small></div></div>
 <div class="c" id="c14"><b class="tt">المهمة 14: فحص جودة البيانات</b> <small>(حقول ناقصة، تكرار، تواريخ غلط، قيم غير متسقة — قبل ما تعتمد التحليل)</small>
 <div id="dq"></div><button onclick="cp('dq')">نسخ التقرير</button></div>
@@ -83,23 +83,29 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div class="c" id="c16"><b class="tt">المهمة 16: متابعة الإغلاق</b> <small>(لكل بند: مسؤول، إجراء، موعد، حالة — والمتأخر بيتعلّم بالأحمر)</small>
 <div class="tw"><table id="atb"></table></div>
 <button onclick="addAct()">+ بند</button><button onclick="expActs()">تصدير Excel</button></div>
+<div class="c" id="c17"><b class="tt">المهمة 17: مؤشرات سريعة</b> <small>(أرقام الشيت من غير أي مفتاح AI: الحالات، المسؤولين، الشرائح، وأقدم CR مفتوح)</small>
+<div id="kpi"></div><button onclick="drawKPI()">تحديث</button><button onclick="cp('kpi')">نسخ المؤشرات</button></div>
+<div class="c" id="c18"><b class="tt">المهمة 18: رد للعميل</b> <small>(رد جاهز للعميل بالعربي والإنجليزي، من غير وعود أو تعويضات مش في الملف)</small>
+<div style="margin:6px 0"><input id="cn2" placeholder="اسم العميل" size="22"><button onclick="setCust()">ضع اسم العميل</button></div>
+<h4>العربي</h4><textarea id="rpA" rows="7"></textarea><button onclick="cp('rpA')">نسخ الرد العربي</button>
+<h4>English</h4><textarea id="rpE" dir="ltr" rows="7"></textarea><button onclick="cp('rpE')">Copy English reply</button></div>
 <div id="cust"></div><div class="c" id="c4"><b class="tt">المهمة 4: المتابعة</b> هل تريد تعديل أي حقل أو تصدير بصيغة معينة أو توليد ملف صوتي أو استفسار عن نقطة؟
 <br><input id="q" size="50" placeholder="اكتب طلب التعديل أو الاستفسار"><button onclick="follow()">إرسال</button><div id="fa" class="exp" style="white-space:pre-wrap"></div></div>
 </div>
 <script>
 const DEF=["Product","System","CR NU.","Project /CR","Description","Assigned","CR status","current activity","Start date","Last update","CX notify","Notification date","Impact on customer / Business","Journey","(Governance Topic)","CX Concern","Related cr","reason of delay/cancellation","Pain point","Document Upload","Segment","Comment 1","Comment 2","Comment 3","Comment 4","Reply"];
 let COLS=JSON.parse(localStorage.getItem('cx_cols')||'null')||DEF.slice();
-let SEC=JSON.parse(localStorage.getItem('cx_sec')||'null')||[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1}];
+let SEC=JSON.parse(localStorage.getItem('cx_sec')||'null')||[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1}];
 let custom={};for(const id of['c5','c6','c7'])if(!SEC.some(x=>x.id===id))SEC.splice(SEC.findIndex(x=>x.id==='c4')+1||SEC.length,0,{id,on:1});
 const upg8=!SEC.some(x=>x.id==='c8');
 for(const id of['c8','c9','c10','c11'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 if(upg8)SEC.forEach(x=>{if(x.id==='c7')x.on=1});
-for(const id of['c12','c13','c14','c15','c16'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
+for(const id of['c12','c13','c14','c15','c16','c17','c18'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 function plan(){const N=parseInt(($('nsl')||{}).value);if(!(N>0))return{exact:false,agenda:true,thanks:true,C:Infinity};
  const ag=N>=8,th=N>=2;return{exact:true,N,agenda:ag,thanks:th,C:Math.max(0,N-1-(th?1:0)-(ag?1:0))}}
 function sys(){const pl=plan();const cs=SEC.filter(x=>x.custom&&x.on);
 return `أنت مساعد متخصص في تحليل ملفات المشروعات وطلبات التغيير (CRs) لفريق تجربة العملاء (CX). اعتمد فقط على المعلومات الموجودة صراحةً في الملف.
-أعد JSON فقط بالشكل: {"explanation_en":"...","explanation_ar":"...","row":{...},"voice":"...","concerns":["..."],"analysis_en":"...","analysis_ar":"...","insights":[{"en":"...","ar":"..."}],"roots":[{"cause":"...","count":0,"pct":"..."}],"sla":[{"item":"...","state":"...","detail":"..."}],"repeats":[{"customer":"...","count":0,"detail":"..."}],"compare":"...","weekly":"...","slides":[{"type":"facts|compare|steps|timeline|cards|concerns|ask|list","title_en":"...","title_ar":"...","items_en":["..."],"items_ar":["..."],"items2_en":["..."],"items2_ar":["..."]}],"email":{"en":{"subject":"...","body":"..."},"ar":{"subject":"...","body":"..."}},"themes":[{"name_ar":"...","name_en":"...","count":0,"customers":0,"share":"...","severity":"عالي|متوسط|منخفض","crs":["..."],"evidence":"..."}],"dupes":[{"a":"...","b":"...","why":"..."}],"priority":[{"item":"...","reach":0,"impact":1,"confidence":1,"effort":1,"why":"..."}],"actions":[{"item":"...","owner":"...","action":"...","due":"YYYY-MM-DD","status":"مفتوح"}]${cs.length?',"custom":{...}':''}}
+أعد JSON فقط بالشكل: {"explanation_en":"...","explanation_ar":"...","row":{...},"voice":"...","concerns":["..."],"analysis_en":"...","analysis_ar":"...","insights":[{"en":"...","ar":"..."}],"roots":[{"cause":"...","count":0,"pct":"..."}],"sla":[{"item":"...","state":"...","detail":"..."}],"repeats":[{"customer":"...","count":0,"detail":"..."}],"compare":"...","weekly":"...","slides":[{"type":"facts|compare|steps|timeline|cards|concerns|ask|list","title_en":"...","title_ar":"...","items_en":["..."],"items_ar":["..."],"items2_en":["..."],"items2_ar":["..."]}],"email":{"en":{"subject":"...","body":"..."},"ar":{"subject":"...","body":"..."}},"themes":[{"name_ar":"...","name_en":"...","count":0,"customers":0,"share":"...","severity":"عالي|متوسط|منخفض","crs":["..."],"evidence":"..."}],"dupes":[{"a":"...","b":"...","why":"..."}],"priority":[{"item":"...","reach":0,"impact":1,"confidence":1,"effort":1,"why":"..."}],"actions":[{"item":"...","owner":"...","action":"...","due":"YYYY-MM-DD","status":"مفتوح"}],"reply":{"ar":"...","en":"..."}${cs.length?',"custom":{...}':''}}
 - explanation_en: الشرح الكامل بالإنجليزية. explanation_ar: نفس الشرح بالعربية، ترجمة كاملة مطابقة بدون اختصار. الشرح: شرح كامل ومفصل للملف من أوله لآخره بدون حذف أو اختصار لأي بند أو رقم أو تاريخ أو اسم أو شرط أو مخاطرة أو تعليق، بعناوين فرعية تعكس أقسام الملف، وكل عناصر الجداول والقوائم.
 - row: كائن مفاتيحه هي الأعمدة التالية بالضبط وبنفس الترتيب: ${JSON.stringify(COLS)}. المعلومة غير المذكورة صراحة تكتب "N/A" بدون تخمين، إلا خانات التحليل (Impact on customer / Business, Journey, (Governance Topic), CX Concern, Pain point) فاكتب الاستنتاج المستند للملف متبوعاً بـ "(مقترح للمراجعة)". التواريخ YYYY-MM-DD. Comment 1-4 وReply: لخص أهم الملاحظات أو الردود إن وجدت وإلا N/A.
 - concerns: مصفوفة نصوص، كل عنصر CX Concern واحد من وجهة نظر تجربة العملاء، تُرسل للـOwner مع المشروع. العدد غير ثابت: اكتب كل المخاوف المستندة للملف فقط (لا تحشو ولا تخترع)، وكل عنصر جملة أو جملتين بالعربية يذكر السبب من الملف ثم وجهة نظر الـCX، وضع "(مقترح للمراجعة)" على أي استنتاج غير مذكور صراحة في الملف. إن لم توجد مخاوف اكتب عنصراً واحداً يقول ذلك.
@@ -116,6 +122,7 @@ ${cs.length?'- custom: كائن مفاتيحه عناوين الأقسام ال�
 - dupes: أزواج الـCRs اللي بتعالج نفس المشكلة أو تكرار لنفس الطلب. كل عنصر: a وb (رقمي أو اسمي الـCR) وwhy (سبب اعتبارهم تكرار في جملة قصيرة). لو مفيش تكرار ابعت مصفوفة فاضية [].
 - priority: ترتيب البنود بالأولوية بطريقة RICE. كل عنصر: item (رقم أو اسم الـCR أو اسم الثيم)، reach (عدد الـCRs أو العملاء المتأثرين، رقم صحيح)، impact (3 ضخم، 2 عالي، 1 متوسط، 0.5 منخفض، 0.25 ضئيل)، confidence (1 أو 0.8 أو 0.5 حسب قوة الدليل في الملف)، effort (شهور عمل تقديرية، 0.5 كحد أدنى)، why (سبب مختصر للدرجة). الأرقام تقديرات مستندة للملف، وأي تقدير مش مذكور صراحة في الملف يوضح في why إنه "(مقترح للمراجعة)".
 - actions: خطة إغلاق تنفيذية. كل عنصر: item (الـCR أو الثيم)، owner (المسؤول من الملف لو موجود وإلا "غير محدد")، action (إجراء واحد واضح قابل للتنفيذ)، due (تاريخ YYYY-MM-DD لو موجود في الملف وإلا نص فاضي "")، status ("مفتوح" افتراضياً).
+- reply: رد جاهز للإرسال للعميل على الـCR، بنسختين: ar (عربي فصيح بسيط) وen (نفس المعنى بالإنجليزية). كل نسخة: تحية قصيرة، اعتذار مناسب لو الملف بيوضح تقصير من الشركة، شرح المشكلة بكلام العميل مش بالمصطلحات الداخلية، والخطوة الجاية بوضوح. أي مدة أو تاريخ يتكتب فقط لو موجود صراحةً في الملف، وإلا اكتب "هنبلغك بالتحديثات" بدون وعد بتاريخ. ممنوع أي تعويض أو مبلغ أو التزام غير مذكور في الملف، وممنوع أسماء أنظمة داخلية أو أسماء موظفين. من 3 إلى 5 جمل قصيرة، والعنصر النائب الوحيد المسموح: [اسم العميل] في العربي و[Customer name] في الإنجليزي.
 - voice: سكربت صوتي مفصل ومبسط بالعامية المصرية السهلة، مدة إلقائه من دقيقتين لتلات دقايق تقريباً (حوالي 300 إلى 420 كلمة). جمل قصيرة وكلمات بسيطة كأنك بتشرح لزميل مش عارف المشروع، من غير مصطلحات معقدة (لو لازم مصطلح اشرحه في نفس الجملة)، وبدون رموز أو إيموجي أو أقواس أو جداول. يغطي بالترتيب وبتفصيل: 1) نبذة عن المشروع أو الـCR ورقمه وصاحبه وحالته. 2) الوضع كان إيه قبل التغيير ومشكلته. 3) إيه اللي هيتغير بالضبط خطوة خطوة والأنظمة المتأثرة. 4) المواعيد والاعتماديات المهمة. 5) تأثيره على العميل ورحلته وعلى البزنس. 6) أهم المخاطر ونقاط القلق والألم من وجهة نظر الـCX. 7) جملة ختام فيها المطلوب أو الخطوة الجاية. اعتمد فقط على الملف ولا تخترع أرقاماً أو تواريخ، واكتب الأرقام والتواريخ بطريقة سهلة النطق.
 `}
 const $=id=>document.getElementById(id);let row={};
@@ -186,7 +193,8 @@ async function run(){
   Lst('repeats',o.repeats,x=>'<div style="margin:3px 0">• <b>'+esc(x.customer||'')+'</b> ('+esc(String(x.count??''))+') : '+esc(x.detail||'')+'</div>');
   $('cmp2').innerText=o.compare||'';$('wk').value=o.weekly||'';
   row=o.row||{};custom=o.custom||{};drawCust();$('vs').value=o.voice||'';draw();
-  THEMES=Array.isArray(o.themes)?o.themes:[];DUPES=Array.isArray(o.dupes)?o.dupes:[];PRIO=Array.isArray(o.priority)?o.priority:[];ACTS=Array.isArray(o.actions)?o.actions:[];drawThemes();drawPrio();snap();drawMove();drawDQ();drawActs();if(plan().exact){st('مراجعة الشرايح وضبطها...');try{await refit()}catch(e){}}st('تم. راجع الحقول.')
+  THEMES=Array.isArray(o.themes)?o.themes:[];DUPES=Array.isArray(o.dupes)?o.dupes:[];PRIO=Array.isArray(o.priority)?o.priority:[];ACTS=Array.isArray(o.actions)?o.actions:[];drawThemes();drawPrio();snap();drawMove();drawDQ();drawActs();
+  const rp=o.reply||{};$('rpA').value=rp.ar||'';$('rpE').value=rp.en||'';drawKPI();if(plan().exact){st('مراجعة الشرايح وضبطها...');try{await refit()}catch(e){}}st('تم. راجع الحقول.')
  }catch(e){st('خطأ: '+e.message)}finally{$('go').disabled=false}}
 function draw(){const t=$('tb');t.innerHTML='<tr>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr><tr>'+COLS.map((c,i)=>`<td contenteditable oninput="row[COLS[${i}]]=this.textContent">${esc(row[c]??'N/A')}</td>`).join('')+'</tr>'}
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -228,12 +236,12 @@ async function mp3(){try{if($('prov').value!=='openai')throw new Error('ملف �
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
 async function follow(){try{st('...');$('fa').textContent=await(async()=>{const o=await llm('أجب بالعربية اعتماداً على نص الملف والجدول الحالي فقط، وبدون تخمين. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالجدول:'+JSON.stringify(row)+'\nالطلب: '+$('q').value);return parseJ(o).answer})();st('')}catch(e){st('خطأ: '+e.message)}}
 
-const BT={c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة'};
+const BT={c17:'المهمة 17: مؤشرات سريعة',c18:'المهمة 18: رد للعميل',c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة'};
 function render(){
  $('mcols').innerHTML=COLS.map((c,i)=>`<div><input value="${esc(c).replace(/"/g,'&quot;')}" size="26" onchange="renCol(${i},this.value)"> <button onclick="mvCol(${i},-1)">↑</button><button onclick="mvCol(${i},1)">↓</button><button onclick="delCol(${i})" style="background:#f87171">حذف</button></div>`).join('');
  $('msec').innerHTML=SEC.map((x,i)=>`<div>${x.custom?esc(x.title):BT[x.id]} ${x.on?'':'(محذوف)'} <button onclick="togSec(${i})">${x.custom?'حذف':(x.on?'حذف':'استرجاع')}</button></div>`).join('');
  for(const x of SEC)if(!x.custom)$(x.id).style.display=x.on?'':'none';
- const NL={c12:'الثيمات',c13:'الأولوية',c14:'جودة البيانات',c15:'حركة الثيمات',c16:'الإغلاق',c1:'الشرح',c2:'الجدول',c3:'الفويس',c5:'الكونسرنز',c6:'الإيميل',c7:'PowerPoint',c8:'Power BI',c9:'التحليل',c10:'الاستنتاجات',c11:'لوحة المدير',c4:'المتابعة'};
+ const NL={c17:'المؤشرات',c18:'رد العميل',c12:'الثيمات',c13:'الأولوية',c14:'جودة البيانات',c15:'حركة الثيمات',c16:'الإغلاق',c1:'الشرح',c2:'الجدول',c3:'الفويس',c5:'الكونسرنز',c6:'الإيميل',c7:'PowerPoint',c8:'Power BI',c9:'التحليل',c10:'الاستنتاجات',c11:'لوحة المدير',c4:'المتابعة'};
  $('qnav').innerHTML=SEC.filter(x=>!x.custom&&x.on&&NL[x.id]).map(x=>'<a href="#'+x.id+'" style="color:#22d3ee;margin-left:10px">'+NL[x.id]+'</a>').join('');
  const hid=SEC.map((x,i)=>({x,i})).filter(o=>!o.x.custom&&!o.x.on);
  $('hnote').innerHTML=hid.length?('في أقسام مخفية: '+hid.map(o=>'<b>'+BT[o.x.id]+'</b> <button onclick="togSec('+o.i+')">استرجاع</button>').join(' '))+'<br><small>(الإخفاء والاسترجاع بيتعمل برضه من خانة تخصيص الأعمدة والأقسام فوق)</small>':'';
@@ -376,7 +384,7 @@ function buildPptx(L){
  p._total=1+(showAgenda?1:0)+sl2.length+(showThanks?1:0);
  return p}
 async function dlPptx(L){try{if(!slides.length)throw new Error('حلّل ملف الأول عشان تتولد الشرائح');const n=(String(row['CR NU.']||'cr').replace(/[^\w\-]+/g,'_')||'cr');if(plan().exact){st('مراجعة الشرايح وضبطها على '+plan().N+'...');try{await refit()}catch(e){}}const pp=buildPptx(L);await pp.writeFile({fileName:'CX-'+n+'-'+L+'.pptx'});const w=plan();st('تم تنزيل الـPowerPoint ('+pp._total+' شريحة'+(w.exact&&pp._total!==w.N?'، المطلوب كان '+w.N+' والمحتوى مش كفاية للوصول للرقم':'')+')')}catch(e){st('خطأ: '+e.message)}}
-function resetCfg(){if(!confirm('رجوع للأعمدة والأقسام الأصلية؟'))return;COLS=DEF.slice();SEC=[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1}];render()}
+function resetCfg(){if(!confirm('رجوع للأعمدة والأقسام الأصلية؟'))return;COLS=DEF.slice();SEC=[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1}];render()}
 
 /* ===== Tasks 12-16 ===== */
 let THEMES=[],DUPES=[],PRIO=[],ACTS=[];
@@ -393,6 +401,8 @@ function drawThemes(){
    +'<b>'+(i+1)+'. '+esc(x.name_ar||x.name_en||'')+'</b> <small style="color:'+col+'">('+esc(sv)+')</small>'
    +'<div><small>'+c+' CR · '+num(x.customers)+' عميل · '+pctOf(c,tot)+'% من الإجمالي'+(crs?' · '+esc(crs):'')+'</small></div>'
    +(x.evidence?'<div style="margin-top:4px;border-right:3px solid #22d3ee;padding-right:6px"><small>« '+esc(x.evidence)+' »</small></div>':'')
+   +'<div style="margin-top:4px"><button onclick="showEv('+i+')" style="background:#1d3a5f;color:#e8eef7">الدليل من الملف</button></div>'
+   +'<div id="ev'+i+'" hidden style="margin-top:4px;background:#0f1b2d;border:1px solid #2c4a73;border-radius:6px;padding:6px;white-space:pre-wrap;font-size:12px;direction:ltr;text-align:left"></div>'
    +'</div>'}).join('');
  $('dup').innerHTML=DUPES.length
   ?('<b>تكرارات محتملة ('+DUPES.length+')</b>'+DUPES.map(d=>'<div style="margin:3px 0">• <b>'+esc(d.a||'')+'</b> = <b>'+esc(d.b||'')+'</b> — '+esc(d.why||'')+'</div>').join(''))
@@ -487,5 +497,67 @@ function addAct(){ACTS.push({item:'',owner:'',action:'',due:'',status:'مفتو�
 function expActs(){if(!ACTS.length){st('مفيش بنود للتصدير');return}
  sheet([['Item','Owner','Action','Due','Status'],...ACTS.map(x=>[x.item||'',x.owner||'',x.action||'',x.due||'',x.status||''])],'Actions')}
 
-loadCfg();render();drawSlides();drawMove();drawDQ();
+
+/* ===== Tasks 17-18 ===== */
+function showEv(i){
+ const t=$('txt').value||'',th=THEMES[i]||{};const box=$('ev'+i);if(!box)return;
+ const crs=(Array.isArray(th.crs)?th.crs:[th.crs]).map(x=>String(x||'').toUpperCase().replace(/[\s_]+/g,'-')).filter(Boolean);
+ const lines=t.split('\n').filter(l=>{const u=l.toUpperCase().replace(/[\s_]+/g,'-');return crs.some(c=>u.includes(c))});
+ if(!lines.length){box.textContent='مفيش سطور في الملف فيها أرقام الـCRs دي ('+(crs.join(', ')||'بدون أرقام')+').';box.hidden=false;return}
+ box.textContent=lines.slice(0,8).map(l=>l.trim().slice(0,220)).join('\n')+(lines.length>8?'\n… +'+(lines.length-8)+' سطر':'');
+ box.hidden=!box.hidden;
+}
+function kpiRows(t){
+ const out=[];
+ for(const l of t.split('\n')){
+  if(!l.trim())continue;
+  const cells=l.split(/\t|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
+  const cr=l.match(/\bCR[-\s_]?\d{2,6}\b/i);
+  if(cells.length>=3||cr)out.push({line:l,cr:cr?cr[0].toUpperCase().replace(/[\s_]+/g,'-'):''});
+ }
+ return out;
+}
+const stOf=l=>{const s=l.toLowerCase();if(/closed|مغلق|منته|done|resolved/.test(s))return'closed';if(/in progress|progress|جاري|قيد التنفيذ/.test(s))return'progress';if(/open|مفتوح|new|جديد/.test(s))return'open';return'none'};
+function drawKPI(){
+ const t=$('txt').value||'';
+ if(!t.trim()){$('kpi').innerHTML='<small>ارفع ملف الأول (أو الصق النص) وهتظهر المؤشرات هنا — الشغل ده من غير مفتاح AI.</small>';return}
+ const rows=kpiRows(t),crs=rows.map(r=>r.cr).filter(Boolean),uniq=[...new Set(crs)];
+ const c={open:0,progress:0,closed:0,none:0},owners={},segs={};let oldest='';
+ const today=new Date().toISOString().slice(0,10);
+ for(const r of rows){
+  const k=stOf(r.line);c[k]++;
+  const om=r.line.match(/(?:assigned|owner|مسؤول)\s*[:=]\s*([^\t|;]+)/i);
+  if(om){const v=om[1].trim().slice(0,26);if(v&&!/^n\/a$/i.test(v))owners[v]=(owners[v]||0)+1}
+  const sm=r.line.match(/(?:segment|شريحة)\s*[:=]\s*([^\t|;]+)/i);
+  if(sm){const v=sm[1].trim().slice(0,26);if(v&&!/^n\/a$/i.test(v))segs[v]=(segs[v]||0)+1}
+  const dm=r.line.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+  if(dm&&k!=='closed'&&(!oldest||dm[1]<oldest))oldest=dm[1];
+ }
+ const age=oldest?Math.round((Date.parse(today)-Date.parse(oldest))/86400000):null;
+ const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,1).map(x=>x[0]+' ('+x[1]+')')[0]||'—';
+ const card=(l,v,col)=>'<div style="background:#0f1b2d;border:1px solid #2c4a73;border-radius:8px;padding:8px;text-align:center"><div style="font-size:20px;font-weight:bold;color:'+(col||'#22d3ee')+'">'+v+'</div><div><small>'+l+'</small></div></div>';
+ const tot=rows.length||1,bar=(n,col)=>n?'<div style="width:'+(n/tot*100)+'%;background:'+col+';height:14px;display:inline-block" title="'+n+'"></div>':'';
+ $('kpi').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px">'
+  +card('سطور/CRs',rows.length)+card('أرقام CR مختلفة',uniq.length)
+  +card('مفتوح',c.open,'#facc15')+card('جاري',c.progress,'#22d3ee')+card('مغلق',c.closed,'#4ade80')
+  +card('بدون حالة',c.none,'#f87171')+card('مسؤولين',Object.keys(owners).length)
+  +card('شرائح',Object.keys(segs).length)+card('تكرارات',crs.length-uniq.length,'#f87171')
+  +'</div>'
+  +'<div style="margin-top:8px">'+bar(c.closed,'#4ade80')+bar(c.progress,'#22d3ee')+bar(c.open,'#facc15')+bar(c.none,'#f87171')+'</div>'
+  +'<div style="margin-top:6px"><small>أقدم CR مفتوح: <b style="color:#f87171">'+(age===null?'—':age+' يوم')+'</b> · أعلى مسؤول: '+esc(top(owners))+' · أعلى شريحة: '+esc(top(segs))+'</small></div>';
+}
+function setCust(){const n=$('cn2').value.trim();if(!n)return;for(const id of['rpA','rpE'])$(id).value=$(id).value.split('[اسم العميل]').join(n).split('[Customer name]').join(n);st('تم')}
+function expBacklog(){
+ if(!PRIO.length){st('مفيش بنود للتصدير');return}
+ const pr=s=>s>=10?'High':s>=3?'Medium':'Low';
+ const rows=[['Summary','Description','Priority','Owner','Due date','Status','Labels','RICE']];
+ for(const x of PRIO){
+  const a=ACTS.find(y=>String(y.item||'').trim()===String(x.item||'').trim())||{};
+  rows.push([String(x.item||''),String(x.why||''),pr(riceScore(x)),a.owner||'',a.due||'',a.status||'مفتوح',THEMES.map(t=>t.name_en||t.name_ar).filter(Boolean).join('; ').slice(0,120),riceScore(x)]);
+ }
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'cx-backlog.csv');st('تم');
+}
+
+loadCfg();render();drawSlides();drawMove();drawDQ();drawKPI();
 </script></body></html>
