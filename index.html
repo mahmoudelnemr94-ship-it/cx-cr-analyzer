@@ -739,19 +739,19 @@ function p8show(){
 
 function p8labels(lang){
  return lang==='ar'?{
-  title:'نظرة عامة على طلبات الـCR',
+  title:'نظرة عامة على طلبات التغيير',
   sub:'الشيت: {sheet} — {rows} صف و{cols} عمود',
-  rows:'صف',cols:'عمود',cat:'أعمدة قابلة للرسم',empty:'خانة فاضية',
+  rows:'صف',cols:'عمود',cat:'أعمدة قابلة للرسم',empty:'خانة فاضية',emptyV:'(فاضي)',
   overview:'نظرة عامة',dist:'التوزيع',tableT:'أول صفوف من الأعمدة المهمة',
   close:'شكرًا',closeSub:'كل الأرقام في العرض ده محسوبة من الشيت المذكور في شريحة العنوان. أي رقم مش موجود في الشيت مش موجود هنا.',
-  src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده'
+  src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده',chartTitle:function(n){return 'التوزيع: '+n}
  }:{
   title:'CX CR Overview',
   sub:'Sheet: {sheet} — {rows} rows, {cols} columns',
-  rows:'Rows',cols:'Columns',cat:'Categorical columns',empty:'Empty cells',
+  rows:'Rows',cols:'Columns',cat:'Categorical columns',empty:'Empty cells',emptyV:'(empty)',
   overview:'Overview',dist:'Distribution',tableT:'First rows of the key columns',
   close:'Thank you',closeSub:'Every number in this deck is computed from the sheet named on the title slide. Nothing here is invented.',
-  src:'Source',gen:'Generated',other:'Other'
+  src:'Source',gen:'Generated',other:'Other',chartTitle:function(n){return n+' — Distribution'}
  };
 }
 
@@ -769,7 +769,8 @@ async function p8build(){
   p.layout='LAYOUT_16x9';p.title=T.title+' — '+sh.name;p.author='CX CR Analyzer';
   if(lang==='ar')p.rtlMode=true;
   const al=lang==='ar'?'right':'left';
-  const R=o=>Object.assign({fontFace:'Arial',align:al},o);
+  const RT=lang==='ar';
+  const R=o=>Object.assign({fontFace:'Arial',align:al,rtlMode:RT},o);
   // 1) title
   const s1=p.addSlide();s1.background={color:BG};
   s1.addText(T.title,R({x:0.6,y:1.8,w:8.8,h:1,fontSize:34,bold:true,color:ACC,align:'center'}));
@@ -787,14 +788,14 @@ async function p8build(){
   });
   const topLines=[];
   catCols.slice(0,4).forEach(c=>{const v=c.vals[0];if(v)topLines.push(c.name+': '+v.label+' ('+p8fm(v.count)+')')});
-  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,breakLine:true,color:FG,fontSize:13}})),R({x:0.6,y:2.4,w:8.8,h:2.6}));
+  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,breakLine:true,color:FG,fontSize:14}})),R({x:0.6,y:2.35,w:8.8,h:2.8}));
   deck.push('Overview — '+p8fm(s8.n)+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+', '+s8.cols.filter(c=>c.categorical).length+' '+T.cat);
   // 3..) one chart per categorical column
   catCols.forEach(c=>{
    const sl=p.addSlide();sl.background={color:BG};
-   sl.addText(c.name+' — '+T.dist,R({x:0.5,y:0.28,w:9,h:0.6,fontSize:22,bold:true,color:ACC}));
+   sl.addText(T.chartTitle(c.name),R({x:0.5,y:0.28,w:9,h:0.6,fontSize:22,bold:true,color:ACC}));
    const top=c.vals.slice(0,10),rest=c.vals.slice(10).reduce((a,v)=>a+v.count,0);
-   const labels=top.map(v=>v.label),values=top.map(v=>v.count);
+   const labels=top.map(v=>v.label==='(empty)'?T.emptyV:v.label),values=top.map(v=>v.count);
    if(rest>0){labels.push(T.other);values.push(rest)}
    sl.addChart(p.ChartType.bar,[{name:c.name,labels:labels,values:values}],{x:0.5,y:1.0,w:9,h:4.5,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisLabelColor:MUT,dataLabelColor:FG,dataLabelFontSize:10,chartColors:['22D3EE'],valGridLine:{color:LINE,style:'dash'}});
    sl.addText(T.src+': '+sh.name+' · '+p8fm(s8.n)+' '+T.rows,R({x:0.5,y:5.55,w:9,h:0.35,fontSize:9,color:MUT}));
@@ -805,8 +806,8 @@ async function p8build(){
   const sT=p.addSlide();sT.background={color:BG};
   sT.addText(T.tableT+' — '+nrows+' '+T.rows,R({x:0.4,y:0.28,w:9.2,h:0.6,fontSize:22,bold:true,color:ACC}));
   if(tCols.length&&nrows){
-   const hdr=tCols.map(c=>({text:c.name,options:{bold:true,color:ACC,fill:{color:'1D3A5F'},fontSize:10,fontFace:'Arial'}}));
-   const body=P8.rows.slice(0,nrows).map(r=>tCols.map(c=>{const v=p8norm((r||[])[c.ci]);return {text:(v||'(empty)').slice(0,55),options:{color:FG,fontSize:9,fontFace:'Arial'}}}));
+   const hdr=tCols.map(c=>({text:c.name,options:{bold:true,color:ACC,fill:{color:'1D3A5F'},fontSize:10,fontFace:'Arial',align:RT?'right':'left'}}));
+   const body=P8.rows.slice(0,nrows).map(r=>tCols.map(c=>{const v=p8norm((r||[])[c.ci]);return {text:(v||T.emptyV).slice(0,55),options:{color:FG,fontSize:9,fontFace:'Arial',align:RT?'right':'left'}}}));
    sT.addTable([hdr].concat(body),{x:0.35,y:0.95,w:9.3,colW:tCols.map(()=>9.3/tCols.length),border:{pt:0.5,color:LINE},valign:'middle',autoPage:false});
    deck.push('Table — '+nrows+' '+T.rows+' × '+tCols.length+' '+T.cols+' ('+tCols.map(c=>c.name).join(', ')+')');
   }
