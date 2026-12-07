@@ -102,7 +102,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div style="margin:6px 0"><input id="cn2" placeholder="اسم العميل" size="22"><button onclick="setCust()">ضع اسم العميل</button></div>
 <h4>العربي</h4><textarea id="rpA" rows="7"></textarea><button onclick="cp('rpA')">نسخ الرد العربي</button>
 <h4>English</h4><textarea id="rpE" dir="ltr" rows="7"></textarea><button onclick="cp('rpE')">Copy English reply</button></div>
-<div class="c" id="c19"><b class="tt">المهمة 8: عرض PowerPoint من شيت Excel</b> <small>(ارفع شيت، اختار الشيت اللي تحبه، وهنطلعلك عرض PowerPoint بأرقام الشيت نفسه — والأرقام كلها محسوبة من البيانات)</small>
+<div class="c" id="c19"><b class="tt">المهمة 19: عرض PowerPoint من شيت Excel</b> <small>(ارفع شيت، اختار الشيت اللي تحبه، وهنطلعلك عرض PowerPoint بأرقام الشيت نفسه — والأرقام كلها محسوبة من البيانات)</small>
 <div style="margin:6px 0">ارفع الشيت (.xlsx / .xls / .csv): <input id="p8file" type="file" accept=".xlsx,.xls,.csv" onchange="p8file(this)"></div>
 <div id="p8info" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
 <div id="p8sheets" style="margin:6px 0"></div>
@@ -319,7 +319,7 @@ async function mp3(){const b=$('mp3b'),old=b?b.textContent:'';
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
 async function follow(){try{st('...');$('fa').textContent=await(async()=>{const o=await llm('أجب بالعربية اعتماداً على نص الملف والجدول الحالي فقط، وبدون تخمين. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالجدول:'+JSON.stringify(row)+'\nالطلب: '+$('q').value);return parseJ(o).answer})();st('')}catch(e){st('خطأ: '+e.message)}}
 
-const BT={c17:'المهمة 17: مؤشرات سريعة',c18:'المهمة 18: رد للعميل',c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة',c19:'المهمة 8: عرض PowerPoint من شيت Excel'};
+const BT={c17:'المهمة 17: مؤشرات سريعة',c18:'المهمة 18: رد للعميل',c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة',c19:'المهمة 19: عرض PowerPoint من شيت Excel'};
 function render(){
  $('mcols').innerHTML=COLS.map((c,i)=>`<div><input value="${esc(c).replace(/"/g,'&quot;')}" size="26" onchange="renCol(${i},this.value)"> <button onclick="mvCol(${i},-1)">↑</button><button onclick="mvCol(${i},1)">↓</button><button onclick="delCol(${i})" style="background:#f87171">حذف</button></div>`).join('');
  $('msec').innerHTML=SEC.map((x,i)=>`<div>${x.custom?esc(x.title):BT[x.id]} ${x.on?'':'(محذوف)'} <button onclick="togSec(${i})">${x.custom?'حذف':(x.on?'حذف':'استرجاع')}</button></div>`).join('');
@@ -642,7 +642,7 @@ function expBacklog(){
  dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'cx-backlog.csv');st('تم');
 }
 
-/* ===== المهمة 8: عرض PowerPoint من شيت Excel ===== */
+/* ===== المهمة 19: عرض PowerPoint من شيت Excel ===== */
 let P8={wb:null,fname:'',sheets:[],sel:'',idx:-1,head:[],rows:[],stats:null};
 let P8LANG='ar';
 function p8lang(l){const prev=P8LANG;P8LANG=(l==='ar')?'ar':'en';const e=$('p8en'),a=$('p8ar');if(e){e.className=P8LANG==='en'?'p8lang on':'p8lang';e.setAttribute('aria-pressed',P8LANG==='en')}if(a){a.className=P8LANG==='ar'?'p8lang on':'p8lang';a.setAttribute('aria-pressed',P8LANG==='ar')}if(prev!==P8LANG&&P8.stats&&P8.stats.n)p8build()}
