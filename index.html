@@ -690,6 +690,7 @@ function p8pick(i,auto){
  P8.rows=aoa.slice(1).filter(r=>(r||[]).some(v=>p8norm(v)!==''));
  P8.stats=p8stats();
  p8sheets();p8show();
+ if(P8.stats&&!P8.stats.n){$('p8sum').textContent='';$('p8err').textContent='';st('الشيت ده مفيهوش صفوف بيانات. اتأكد إن الصف الأول عناوين الأعمدة والبيانات تحتها، أو اختار شيت تاني من القائمة.');return}
  if(auto&&P8.stats&&P8.stats.n)p8build();
 }
 
@@ -766,6 +767,7 @@ function p8labels(lang){
 
 async function p8build(){
  if(!P8.stats||!P8.sheets.length){st('ارفع شيت Excel الأول');return}
+ if(!P8.stats.n){st('الشيت ده مفيهوش صفوف بيانات، فمفيش أرقام تتحسب.');return}
  const btn=$('p8go'),old=btn.textContent;
  btn.disabled=true;btn.textContent='بجهّز العرض...';
  const deck=[];
