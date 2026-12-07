@@ -50,8 +50,8 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div class="c" id="c1"><b class="tt">المهمة 1: الشرح الكامل</b><div id="exp"><div id="expEn" dir="ltr" contenteditable style="text-align:left;white-space:pre-wrap"></div><hr><div id="expAr" contenteditable style="white-space:pre-wrap"></div></div><button onclick="cp(\'expEn\',\'expAr\')">نسخ الشرح (EN + AR)</button></div>
 <div class="c" id="c2"><b class="tt">المهمة 2: جدول الأعمدة</b> (اضغط على أي خانة لتعديلها)<div class="tw"><table id="tb" dir="ltr"></table></div>
 <button onclick="expCSV()">تصدير CSV</button><button onclick="expXLSX()">تصدير Excel</button><button onclick="cpTab()">نسخ صف Tab للصق في Excel</button></div>
-<div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b> <small>(كلام بيتقال لزميل في الاجتماع، من ٦٠ لـ٩٠ ثانية — تقدر تعدله قبل ما تبعته)</small>
-<textarea id="vs" rows="10" oninput="vsCount()"></textarea>
+<div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b> <small>(شرح كامل لزميل في الاجتماع، من دقيقتين لتلات دقايق — تقدر تعدله قبل ما تبعته)</small>
+<textarea id="vs" rows="14" oninput="vsCount()"></textarea>
 <div id="vsN" style="font-size:12px;color:#bcd2ea;margin:4px 0"></div>
 <button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button id="mp3b" onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button><button onclick="dlTxt()">تنزيل السكربت كنص</button></div>
 <div class="c" id="c5"><b class="tt">المهمة 5: الكونسرنز (CX Concerns)</b> <small>(أي عدد، اسطر مرقمة، تقدر تعدل وتضيف وتحذف)</small><textarea id="cn" rows="8"></textarea><button onclick="cp('cn')">نسخ الكونسرنز</button></div>
@@ -115,16 +115,16 @@ if(upg8)SEC.forEach(x=>{if(x.id==='c7')x.on=1});
 for(const id of['c12','c13','c14','c15','c16','c17','c18'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 function plan(){const N=parseInt(($('nsl')||{}).value);if(!(N>0))return{exact:false,agenda:true,thanks:true,C:Infinity};
  const ag=N>=8,th=N>=2;return{exact:true,N,agenda:ag,thanks:th,C:Math.max(0,N-1-(th?1:0)-(ag?1:0))}}
-const VOICE=`سكربت فويس واحد بيتقال لزميل في الاجتماع. الفويس ده بيتبعت للتيم زي ما هو، فاكتبه للنطق مش للقراءة.
-- اللغة: عامية مصرية طبيعية زي الكلام، مش فصحى ومش لغة كتب. جمل قصيرة من خمس لاتناشر كلمة، وكلمات من اللي بنقولها كل يوم.
-- الطول: من ستين لتسعين ثانية عند الإلقاء، يعني من مية وتلاتين لمية وسبعين كلمة بالكتير.
-- الترتيب: المشكلة في جملة واحدة بسيطة، وبعدين مين المتأثر، وبعدين إيه اللي حصل أو إيه اللي هيتغير، وبعدين المطلوب، وبعدين التأثير. من غير أي عناوين أو ترقيم أو نقاط، نص متصل بس.
-- رقم الـCR: يتقال مرة واحدة بس وبدري، جوه جملة طبيعية زي «الطلب رقم ...» أو «الكيس اللي رقمه ...». ممنوع يتقري رقم رقم (صفر تمانية سبعة خمسة سبعة) وممنوع يتكرر تاني في أي مكان.
-- ممنوع تنطق أرقام طويلة أو أكواد أو أسماء أعمدة أو أسماء أنظمة داخلية أو أسماء موظفين. لو رقم أو اسم نظام مش مهم للفهم، قوله «رقم» أو «النظام» أو سيبه خالص.
-- ممنوع رموز أو إيموجي أو أقواس أو ماركداون أو روابط، وممنوع مصطلحات مكتبية زي «بناءً على» و«فيما يتعلق» و«يتعين» و«عليه» و«المذكور» و«المشار إليه».
-- ممنوع مقدمة زي «أهلاً بيكم» أو «في الفويس ده هنتكلم عن». يبدأ على طول بالمشكلة.
-- ممنوع اختراع أي رقم أو تاريخ مش في الملف. لو لازم تاريخ، قوله بالطريقة اللي بنتكلم بيها زي «آخر الأسبوع» أو «يوم تلات».
-- شكل الكلام المطلوب (ده مثال للنبرة بس، متنسخش ومتستخدمش تفاصيله): «الطلب رقم كذا جاله شكوى إن الحاجة بتتأخر، وده بيأثر على العميل الكبير اللي معانا، فإحنا محتاجين نعرف مين المسؤول، ولو اتأخر أكتر من كده هيبان في التقييم».`
+const VOICE=`سكربت فويس واحد بيتقال لزميل في الاجتماع، هدفه إن اللي قدامك يفهم الموضوع كله من غير ما يرجع للملف. الفويس بيتبعت للتيم زي ما هو، فاكتبه للنطق مش للقراءة.
+- اللغة: عامية مصرية زي كلام الزمايل في الشغل، مش فصحى ومش لغة كتب. جمل من خمس لخمستاشر كلمة، وكلمات من اللي بنقولها كل يوم.
+- الطول: من دقيقتين لتلات دقايق عند الإلقاء، يعني من ٣٥٠ لـ٤٥٠ كلمة. لو الموضوع أكبر من كده، اختصر التفاصيل الصغيرة وكمّل الشرح، وممنوع تقطّع الموضوع أو تسيبه ناقص.
+- الترتيب الإلزامي: (١) الفكرة في جملة أو جملتين. (٢) ليه دلوقتي: المشكلة اللي بيحلها وإيه اللي كان بيحصل قبلها، وليه مينفعش تفضل زي ما هي. (٣) إزاي بيشتغل: التفاصيل اللي زميلك محتاجها عشان يفهم، خطوة خطوة، بمثال بسيط لو يفيد. (٤) إيه اللي بيحصل في الحالات الحرجة أو عند الحد: مين بيوقف، وإيه الرسالة اللي بتظهر للشخص، وإزاي بيكمّل، مع توضيح إن محدش بيتقفل عليه من غير ما يفهم. (٥) إيه الجديد اللي هيوصلنا من متابعة أو تقرير أو وضوح في الأرقام. (٦) الناحية الأمنية في سطر واحد بس. (٧) تأثير الموضوع على تجربة العميل في تلات نقاط واضحة ومتسمّاة بالترتيب. (٨) الخطر أو اللي لازم ناخد بالنا منه، وإيه اللي يحصل لو الرقم أو الإعداد طلع مش مناسب. (٩) المطلوب من القرار أو الخطوة الجاية في الآخر.
+- رقم الـCR يتقال مرة واحدة بس وبدري جوه جملة طبيعية زي «الطلب رقم ...» أو «الكيس اللي رقمه ...». ممنوع يتقري رقم رقم وممنوع يتكرر تاني في أي مكان.
+- ممنوع أسماء أنظمة داخلية أو أكواد أو أسماء أعمدة أو أسماء موظفين. لو لازم تشير لحاجة اسمها تقني، قولها بالمعنى اللي الزميل أو العميل يفهمه.
+- ممنوع أي رقم أو نسبة أو تاريخ مش موجود في الملف. لو محتاج توضيح، استخدم كلام زي «حصة واضحة لكل واحد» بدل ما تخترع رقم.
+- ممنوع عناوين أو ترقيم أو نقاط أو أقواس أو إيموجي أو ماركداون أو روابط، نص متصل بس.
+- ممنوع مصطلحات مكتبية زي «بناءً على» و«فيما يتعلق» و«يتعين» و«عليه» و«المذكور»، وممنوع مقدمة زي «أهلاً بيكم» أو «الفويس ده هنتكلم فيه عن». يبدأ على طول بالفكرة.
+- شكل الكلام المطلوب (ده مثال للنبرة والشكل بس، متنسخش ومتستخدمش تفاصيله): «الطلب رقم ... جاتله فكرة جديدة، وبتخص حاجة مهمة. خليني أقولك الفكرة من الأول. إحنا عندنا ... عشان كده الفكرة إننا ... ولو حد عدى الحد، النظام بيقف معاه وبيطلعله رسالة واضحة ... وفي حاجة كمان، تقرير جديد ... ومن ناحية الأمان ... أما بالنسبة لنا كـ سي إكس، التأثير في تلات حاجات ... والنقطة اللي لازم ناخد بالنا منها ... فالمطلوب مننا دلوقتي ...»`
 function sys(){const pl=plan();const cs=SEC.filter(x=>x.custom&&x.on);
 return `أنت مساعد متخصص في تحليل ملفات المشروعات وطلبات التغيير (CRs) لفريق تجربة العملاء (CX). اعتمد فقط على المعلومات الموجودة صراحةً في الملف.
 أعد JSON فقط بالشكل: {"explanation_en":"...","explanation_ar":"...","row":{...},"voice":"...","concerns":["..."],"analysis_en":"...","analysis_ar":"...","insights":[{"en":"...","ar":"..."}],"roots":[{"cause":"...","count":0,"pct":"..."}],"sla":[{"item":"...","state":"...","detail":"..."}],"repeats":[{"customer":"...","count":0,"detail":"..."}],"compare":"...","weekly":"...","slides":[{"type":"facts|compare|steps|timeline|cards|concerns|ask|list","title_en":"...","title_ar":"...","items_en":["..."],"items_ar":["..."],"items2_en":["..."],"items2_ar":["..."]}],"email":{"en":{"subject":"...","body":"..."},"ar":{"subject":"...","body":"..."}},"themes":[{"name_ar":"...","name_en":"...","count":0,"customers":0,"share":"...","severity":"عالي|متوسط|منخفض","crs":["..."],"evidence":"..."}],"dupes":[{"a":"...","b":"...","why":"..."}],"priority":[{"item":"...","reach":0,"impact":1,"confidence":1,"effort":1,"why":"..."}],"actions":[{"item":"...","owner":"...","action":"...","due":"YYYY-MM-DD","status":"مفتوح"}],"reply":{"ar":"...","en":"..."}${cs.length?',"custom":{...}':''}}
@@ -253,7 +253,7 @@ async function docBlob(L){const RT=L==='ar';const txt=(RT?$('anA'):$('anE')).inn
 async function dlDoc(L){try{st('...');dl(await docBlob(L),'analysis-'+L+'.docx');st('تم')}catch(e){st('خطأ: '+e.message)}}
 function cpTab(){navigator.clipboard.writeText(vals().join('\t'));st('تم النسخ')}
 function voiceClean(s){let t=String(s||'');t=t.replace(/```[\s\S]*?```/g,' ');t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'');t=t.replace(/[#*_`>|~]+/g,' ');t=t.replace(/[\[\]{}()<>]/g,' ');t=t.replace(/^[\s•\-–—]*(\d+|[٠-٩]+)[.)\-]\s*/gm,'');t=t.replace(/[ \t]{2,}/g,' ').replace(/\s*\n\s*/g,'\n').replace(/\n{2,}/g,'\n').trim();return t}
-function vsCount(){const n=($('vs').value.match(/[\u0600-\u06FF]+/g)||[]).length;const s=Math.round(n/2.2);$('vsN').textContent=n?('عدد الكلمات: '+n+' — وقت الإلقاء التقريبي: '+s+' ثانية'+(s>95?' (أطول من ٩٠ ثانية، قصّره)':(s<55?' (أقصر من ٦٠ ثانية)':''))):''}
+function vsCount(){const n=($('vs').value.match(/[\u0600-\u06FF]+/g)||[]).length;const s=Math.round(n/2.5);const mm=Math.floor(s/60),ss=s%60;const dur=mm?(mm+' دقيقة'+(ss?' و'+ss+' ثانية':'')):(s+' ثانية');$('vsN').textContent=n?('عدد الكلمات: '+n+' — وقت الإلقاء التقريبي: '+dur+(s>185?' (أطول من ٣ دقايق، قصّره)':(s<110?' (أقصر من دقيقتين)':''))):''}
 function pickVoice(list){const vs=list||speechSynthesis.getVoices()||[];const male=/maged|majed|naayf|tarik|tariq|hamed|hamid|omar|khalid|ahmed|adel|saleh|yasser|mohamed|\bmale\b/i;const ar=vs.filter(v=>/^ar/i.test(v.lang));return ar.find(v=>/^ar-eg/i.test(v.lang)&&male.test(v.name))||ar.find(v=>male.test(v.name))||ar.find(v=>/^ar-eg/i.test(v.lang))||ar[0]||null}
 async function allVoices(){let v=speechSynthesis.getVoices()||[];if(v.length)return v;
  await new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;clearTimeout(t);r()};const t=setTimeout(f,1200);try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){f()}});
