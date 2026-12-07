@@ -793,12 +793,12 @@ async function p8build(){
    sl.addText(String(n),{x:RT?0.18:9.22,y:5.34,w:0.6,h:0.29,fontSize:11,bold:true,color:WH,align:'center',valign:'middle',fontFace:FB});
   };
   const chip=function(sl,text){
-   const w=Math.min(6.4,Math.max(2.0,String(text).length*0.085+0.75));
+   const w=Math.min(6.4,Math.max(2.2,String(text).length*0.13+0.7));
    sl.addShape(p.ShapeType.roundRect,{x:RT?9.58-w:0.42,y:0.3,w:w,h:0.42,fill:{color:GR},line:{color:GR},rectRadius:0.06});
    sl.addText(text,{x:RT?9.58-w+0.14:0.56,y:0.3,w:w-0.28,h:0.42,fontSize:13,bold:true,color:P,align:RT?'right':'left',valign:'middle',fontFace:FT});
   };
   const bigTitle=function(sl,text){sl.addText(text,{x:0.42,y:0.9,w:9.16,h:0.7,fontSize:26,bold:true,color:P,align:al,fontFace:FT})};
-  const note=function(sl,text){sl.addText(text,R({x:0.42,y:4.9,w:9.16,h:0.3,fontSize:8.5,color:TX}))};
+  const note=function(sl,text){sl.addText(text,R({x:RT?0.42:0.95,y:4.78,w:8.0,h:0.28,fontSize:8.5,color:TX}))};
   // 1) cover
   const s1=newSlide();
   s1.addShape(p.ShapeType.rect,{x:RT?-1.5:5.3,y:-1.7,w:6.2,h:9.2,rotate:RT?-16:16,fill:{color:LI},line:{color:LI}});
@@ -827,8 +827,10 @@ async function p8build(){
   catCols.forEach(function(c){
    const sl=newSlide();chip(sl,T.chip);bigTitle(sl,T.chartTitle(c.name));
    const top=c.vals.slice(0,10),rest=c.vals.slice(10).reduce(function(a,v){return a+v.count},0);
-   const labels=top.map(function(v){return v.label==='(empty)'?T.emptyV:v.label}),values=top.map(function(v){return v.count});
-   if(rest>0){labels.push(T.other);values.push(rest)}
+   let pairs=top.map(function(v){return [v.label==='(empty)'?T.emptyV:v.label,v.count]});
+   if(rest>0)pairs.push([T.other,rest]);
+   pairs.sort(function(a,b){return a[1]-b[1]});
+   const labels=pairs.map(function(x){return x[0]}),values=pairs.map(function(x){return x[1]});
    sl.addChart(p.ChartType.bar,[{name:c.name,labels:labels,values:values}],{x:0.45,y:1.75,w:9.1,h:3.15,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:11,catAxisLabelColor:TX,valAxisLabelColor:TX,dataLabelColor:P,dataLabelFontSize:10,chartColors:[P],valGridLine:{color:GR,style:'solid'},border:{pt:0,color:WH}});
    note(sl,T.src+': '+sh.name+' · '+p8fm(s8.n)+' '+T.rows);
    footer(sl);
