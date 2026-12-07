@@ -107,7 +107,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div id="p8info" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
 <div id="p8sheets" style="margin:6px 0"></div>
 <div style="margin:8px 0 4px">لغة العرض:
-<button type="button" id="p8en" class="p8lang on" aria-pressed="true" onclick="p8lang('en')">English</button><button type="button" id="p8ar" class="p8lang" aria-pressed="false" onclick="p8lang('ar')">عربي</button></div>
+<button type="button" id="p8ar" class="p8lang on" aria-pressed="true" onclick="p8lang('ar')">عربي</button><button type="button" id="p8en" class="p8lang" aria-pressed="false" onclick="p8lang('en')">English</button></div>
 <div style="margin:4px 0"><button id="p8go" onclick="p8build()">تنزيل عرض PowerPoint</button></div>
 <div id="p8sum" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
 </div>
@@ -644,8 +644,8 @@ function expBacklog(){
 
 /* ===== المهمة 8: عرض PowerPoint من شيت Excel ===== */
 let P8={wb:null,fname:'',sheets:[],sel:'',idx:-1,head:[],rows:[],stats:null};
-let P8LANG='en';
-function p8lang(l){P8LANG=(l==='ar')?'ar':'en';const e=$('p8en'),a=$('p8ar');if(e){e.className=P8LANG==='en'?'p8lang on':'p8lang';e.setAttribute('aria-pressed',P8LANG==='en')}if(a){a.className=P8LANG==='ar'?'p8lang on':'p8lang';a.setAttribute('aria-pressed',P8LANG==='ar')}}
+let P8LANG='ar';
+function p8lang(l){const prev=P8LANG;P8LANG=(l==='ar')?'ar':'en';const e=$('p8en'),a=$('p8ar');if(e){e.className=P8LANG==='en'?'p8lang on':'p8lang';e.setAttribute('aria-pressed',P8LANG==='en')}if(a){a.className=P8LANG==='ar'?'p8lang on':'p8lang';a.setAttribute('aria-pressed',P8LANG==='ar')}if(prev!==P8LANG&&P8.stats&&P8.stats.n)p8build()}
 function p8norm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
 function p8fm(n){return Number(n||0).toLocaleString('en-US')}
 function p8key(v){const s=p8norm(v);return s?s.toLowerCase():'(empty)'}
@@ -666,12 +666,12 @@ async function p8file(inp){
   }
   if(!P8.sheets.length){st('الملف مفيهوش أي شيت');return}
   let best=0;P8.sheets.forEach((s,i)=>{if(s.rows*s.cols>P8.sheets[best].rows*P8.sheets[best].cols)best=i});
-  p8pick(best);
-  st('تم قراءة '+P8.sheets.length+' شيت من '+f.name);
+  p8pick(best,true);
+  st('تم قراءة '+P8.sheets.length+' شيت من '+f.name+' — بجهّز العرض...');
  }catch(e){st('مش قادر أقرأ الملف: '+((e&&e.message)||e))}
 }
 
-function p8pick(i){
+function p8pick(i,auto){
  const s=P8.sheets[i];if(!s)return;
  P8.idx=i;P8.sel=s.name;
  const aoa=s.aoa||[];
@@ -681,6 +681,7 @@ function p8pick(i){
  P8.rows=aoa.slice(1).filter(r=>(r||[]).some(v=>p8norm(v)!==''));
  P8.stats=p8stats();
  p8sheets();p8show();
+ if(auto&&P8.stats&&P8.stats.n)p8build();
 }
 
 function p8sheets(){
