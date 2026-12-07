@@ -788,7 +788,7 @@ async function p8build(){
   });
   const topLines=[];
   catCols.slice(0,4).forEach(c=>{const v=c.vals[0];if(v)topLines.push(c.name+': '+v.label+' ('+p8fm(v.count)+')')});
-  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,breakLine:true,color:FG,fontSize:14}})),R({x:0.6,y:2.35,w:8.8,h:2.8}));
+  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,breakLine:true,color:FG,fontSize:14}})),R({x:0.6,y:2.3,w:8.8,h:2.4,valign:'top'}));
   deck.push('Overview — '+p8fm(s8.n)+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+', '+s8.cols.filter(c=>c.categorical).length+' '+T.cat);
   // 3..) one chart per categorical column
   catCols.forEach(c=>{
