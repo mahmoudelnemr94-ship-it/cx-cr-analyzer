@@ -271,6 +271,14 @@ function dlTxt(){const t=$('vs').value.trim();
  dl(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}),'cr-voice-script.txt');
  st('اتنزّل ملف cr-voice-script.txt. تقدر تفتحه وتسجّله بصوتك.')}
 function stopS(){speechSynthesis.cancel();st('اتوقف.')}
+function oaErr(code,msg,status){const c=String(code||'').toLowerCase(),m=String(msg||'');
+ const mk=(text,kind)=>{const e=new Error(text);e.kind=kind;e.code=c;e.status=status;return e};
+ if(c==='invalid_api_key'||(!c&&status===401))return mk('مفتاح OpenAI مرفوض (invalid_api_key). راجع المفتاح في «1) إعدادات الذكاء الاصطناعي»: يمكن يكون اتلغى أو فيه مسافة زيادة.','auth');
+ if(c==='insufficient_quota'||/quota|billing|exceeded your current quota/i.test(m))return mk('المفتاح شغال بس الرصيد خلص (insufficient_quota). اشحن حساب OpenAI أو استخدم «تشغيل الصوت».','quota');
+ if(c==='model_not_found'||status===404)return mk('الموديل ده مش متاح على المفتاح (model_not_found). جرّب تسيب خانة الموديل فاضية.','model');
+ if(c==='rate_limit_exceeded'||status===429)return mk('وصلت لحد الاستخدام المسموح دلوقتي (rate_limit_exceeded). استنى دقيقة وجرب تاني.','rate');
+ if(status===403)return mk('OpenAI رفض الطلب (permission)'+(m?' — '+m:'')+'. راجع صلاحيات المفتاح أو المشروع.','forbidden');
+ return mk('OpenAI رجّع خطأ'+(c?' ('+c+')':'')+(m?' — '+m:' من غير تفاصيل')+'.','other')}
 async function mp3(){const b=$('mp3b'),old=b?b.textContent:'';
  try{
   if($('prov').value!=='openai'){st('ملف الصوت بيتعمل بمفتاح OpenAI. حوّل المزوّد لـ OpenAI في «1) إعدادات الذكاء الاصطناعي» فوق، أو استخدم «تشغيل الصوت».');return}
@@ -281,11 +289,21 @@ async function mp3(){const b=$('mp3b'),old=b?b.textContent:'';
   if(b){b.disabled=true;b.textContent='جولّد الصوت...'}
   st('جاري توليد الصوت...');
   const body=m=>({model:m,voice:'onyx',response_format:'mp3',input:txt,...(m==='gpt-4o-mini-tts'?{instructions:'اتكلم مصري طبيعي بصوت راجل، زي حد بيشرح لزميله في اجتماع، بسرعة عادية.'}:{})});
-  const call=async m=>{const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body(m))});
-   if(!r.ok){let e;if(r.status===401||r.status===403)e=new Error('المفتاح غلط أو الرصيد خلص. راجع المفتاح في «1) إعدادات الذكاء الاصطناعي» فوق.');else if(r.status===429)e=new Error('المفتاح وصل لحد الاستخدام المسموح (429). استنى شوية وجرب تاني.');else e=new Error('توليد الصوت فشل ('+r.status+')');e.status=r.status;throw e}
-   return r.blob()};
-  let blob;try{blob=await call('gpt-4o-mini-tts')}catch(e){if(e.status===401||e.status===403)throw e;blob=await call('tts-1')}
-  dl(blob,'cx-voice.mp3');st('اتنزّل ملف الصوت cx-voice.mp3');
+  const call=async m=>{
+   let r;try{r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body(m))})}
+   catch(e){const er=new Error('مش قادر أوصل لـ OpenAI من المتصفح (مشكلة شبكة أو منع CORS). جرّب شبكة تانية، أو استخدم «تشغيل الصوت».');er.kind='net';throw er}
+   if(r.ok)return r.blob();
+   let raw='',j=null;try{raw=await r.text();j=JSON.parse(raw)}catch(e){}
+   const er=(j&&j.error)||{};
+   throw oaErr(er.code||er.type||'',er.message||raw.slice(0,180),r.status)};
+  let used='gpt-4o-mini-tts',blob;
+  try{blob=await call(used)}
+  catch(e){
+   if(e.kind==='auth'||e.kind==='quota')throw e;
+   used='tts-1';
+   try{blob=await call(used)}catch(e2){throw new Error(e2.message+' (جرّبت gpt-4o-mini-tts وtts-1)')}}
+  dl(blob,'cx-voice.mp3');
+  st('اتنزّل ملف الصوت cx-voice.mp3 — بصوت onyx على موديل '+used+(used==='tts-1'?' (الموديل الأحدث مش متاح على المفتاح، فاشتغل على tts-1)':'')+'.')
  }catch(e){st('خطأ: '+e.message)}
  finally{if(b){b.disabled=false;b.textContent=old||'تنزيل ملف صوتي (OpenAI)'}}}
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
