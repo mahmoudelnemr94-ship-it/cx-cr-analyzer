@@ -48,8 +48,10 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div class="c" id="c1"><b class="tt">المهمة 1: الشرح الكامل</b><div id="exp"><div id="expEn" dir="ltr" contenteditable style="text-align:left;white-space:pre-wrap"></div><hr><div id="expAr" contenteditable style="white-space:pre-wrap"></div></div><button onclick="cp(\'expEn\',\'expAr\')">نسخ الشرح (EN + AR)</button></div>
 <div class="c" id="c2"><b class="tt">المهمة 2: جدول الأعمدة</b> (اضغط على أي خانة لتعديلها)<div class="tw"><table id="tb" dir="ltr"></table></div>
 <button onclick="expCSV()">تصدير CSV</button><button onclick="expXLSX()">تصدير Excel</button><button onclick="cpTab()">نسخ صف Tab للصق في Excel</button></div>
-<div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b><textarea id="vs" rows="6"></textarea>
-<button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button></div>
+<div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b> <small>(كلام بيتقال لزميل في الاجتماع، من ٦٠ لـ٩٠ ثانية — تقدر تعدله قبل ما تبعته)</small>
+<textarea id="vs" rows="10" oninput="vsCount()"></textarea>
+<div id="vsN" style="font-size:12px;color:#bcd2ea;margin:4px 0"></div>
+<button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button><button onclick="dlTxt()">تنزيل السكربت كنص</button></div>
 <div class="c" id="c5"><b class="tt">المهمة 5: الكونسرنز (CX Concerns)</b> <small>(أي عدد، اسطر مرقمة، تقدر تعدل وتضيف وتحذف)</small><textarea id="cn" rows="8"></textarea><button onclick="cp('cn')">نسخ الكونسرنز</button></div>
 <div class="c" id="c6"><b class="tt">المهمة 6: صيغة الإيميل</b> <small>(حط اسم المستلم وبعدين انسخ)</small><br>
 <input id="rn" placeholder="اسم المستلم" size="22"><button onclick="setName()">ضع الاسم في الإيميل</button>
@@ -111,6 +113,16 @@ if(upg8)SEC.forEach(x=>{if(x.id==='c7')x.on=1});
 for(const id of['c12','c13','c14','c15','c16','c17','c18'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 function plan(){const N=parseInt(($('nsl')||{}).value);if(!(N>0))return{exact:false,agenda:true,thanks:true,C:Infinity};
  const ag=N>=8,th=N>=2;return{exact:true,N,agenda:ag,thanks:th,C:Math.max(0,N-1-(th?1:0)-(ag?1:0))}}
+const VOICE=`سكربت فويس واحد بيتقال لزميل في الاجتماع. الفويس ده بيتبعت للتيم زي ما هو، فاكتبه للنطق مش للقراءة.
+- اللغة: عامية مصرية طبيعية زي الكلام، مش فصحى ومش لغة كتب. جمل قصيرة من خمس لاتناشر كلمة، وكلمات من اللي بنقولها كل يوم.
+- الطول: من ستين لتسعين ثانية عند الإلقاء، يعني من مية وتلاتين لمية وسبعين كلمة بالكتير.
+- الترتيب: المشكلة في جملة واحدة بسيطة، وبعدين مين المتأثر، وبعدين إيه اللي حصل أو إيه اللي هيتغير، وبعدين المطلوب، وبعدين التأثير. من غير أي عناوين أو ترقيم أو نقاط، نص متصل بس.
+- رقم الـCR: يتقال مرة واحدة بس وبدري، جوه جملة طبيعية زي «الطلب رقم ...» أو «الكيس اللي رقمه ...». ممنوع يتقري رقم رقم (صفر تمانية سبعة خمسة سبعة) وممنوع يتكرر تاني في أي مكان.
+- ممنوع تنطق أرقام طويلة أو أكواد أو أسماء أعمدة أو أسماء أنظمة داخلية أو أسماء موظفين. لو رقم أو اسم نظام مش مهم للفهم، قوله «رقم» أو «النظام» أو سيبه خالص.
+- ممنوع رموز أو إيموجي أو أقواس أو ماركداون أو روابط، وممنوع مصطلحات مكتبية زي «بناءً على» و«فيما يتعلق» و«يتعين» و«عليه» و«المذكور» و«المشار إليه».
+- ممنوع مقدمة زي «أهلاً بيكم» أو «في الفويس ده هنتكلم عن». يبدأ على طول بالمشكلة.
+- ممنوع اختراع أي رقم أو تاريخ مش في الملف. لو لازم تاريخ، قوله بالطريقة اللي بنتكلم بيها زي «آخر الأسبوع» أو «يوم تلات».
+- شكل الكلام المطلوب (ده مثال للنبرة بس، متنسخش ومتستخدمش تفاصيله): «الطلب رقم كذا جاله شكوى إن الحاجة بتتأخر، وده بيأثر على العميل الكبير اللي معانا، فإحنا محتاجين نعرف مين المسؤول، ولو اتأخر أكتر من كده هيبان في التقييم».`
 function sys(){const pl=plan();const cs=SEC.filter(x=>x.custom&&x.on);
 return `أنت مساعد متخصص في تحليل ملفات المشروعات وطلبات التغيير (CRs) لفريق تجربة العملاء (CX). اعتمد فقط على المعلومات الموجودة صراحةً في الملف.
 أعد JSON فقط بالشكل: {"explanation_en":"...","explanation_ar":"...","row":{...},"voice":"...","concerns":["..."],"analysis_en":"...","analysis_ar":"...","insights":[{"en":"...","ar":"..."}],"roots":[{"cause":"...","count":0,"pct":"..."}],"sla":[{"item":"...","state":"...","detail":"..."}],"repeats":[{"customer":"...","count":0,"detail":"..."}],"compare":"...","weekly":"...","slides":[{"type":"facts|compare|steps|timeline|cards|concerns|ask|list","title_en":"...","title_ar":"...","items_en":["..."],"items_ar":["..."],"items2_en":["..."],"items2_ar":["..."]}],"email":{"en":{"subject":"...","body":"..."},"ar":{"subject":"...","body":"..."}},"themes":[{"name_ar":"...","name_en":"...","count":0,"customers":0,"share":"...","severity":"عالي|متوسط|منخفض","crs":["..."],"evidence":"..."}],"dupes":[{"a":"...","b":"...","why":"..."}],"priority":[{"item":"...","reach":0,"impact":1,"confidence":1,"effort":1,"why":"..."}],"actions":[{"item":"...","owner":"...","action":"...","due":"YYYY-MM-DD","status":"مفتوح"}],"reply":{"ar":"...","en":"..."}${cs.length?',"custom":{...}':''}}
@@ -131,7 +143,7 @@ ${cs.length?'- custom: كائن مفاتيحه عناوين الأقسام ال�
 - priority: ترتيب البنود بالأولوية بطريقة RICE. كل عنصر: item (رقم أو اسم الـCR أو اسم الثيم)، reach (عدد الـCRs أو العملاء المتأثرين، رقم صحيح)، impact (3 ضخم، 2 عالي، 1 متوسط، 0.5 منخفض، 0.25 ضئيل)، confidence (1 أو 0.8 أو 0.5 حسب قوة الدليل في الملف)، effort (شهور عمل تقديرية، 0.5 كحد أدنى)، why (سبب مختصر للدرجة). الأرقام تقديرات مستندة للملف، وأي تقدير مش مذكور صراحة في الملف يوضح في why إنه "(مقترح للمراجعة)".
 - actions: خطة إغلاق تنفيذية. كل عنصر: item (الـCR أو الثيم)، owner (المسؤول من الملف لو موجود وإلا "غير محدد")، action (إجراء واحد واضح قابل للتنفيذ)، due (تاريخ YYYY-MM-DD لو موجود في الملف وإلا نص فاضي "")، status ("مفتوح" افتراضياً).
 - reply: رد جاهز للإرسال للعميل على الـCR، بنسختين: ar (عربي فصيح بسيط) وen (نفس المعنى بالإنجليزية). كل نسخة: تحية قصيرة، اعتذار مناسب لو الملف بيوضح تقصير من الشركة، شرح المشكلة بكلام العميل مش بالمصطلحات الداخلية، والخطوة الجاية بوضوح. أي مدة أو تاريخ يتكتب فقط لو موجود صراحةً في الملف، وإلا اكتب "هنبلغك بالتحديثات" بدون وعد بتاريخ. ممنوع أي تعويض أو مبلغ أو التزام غير مذكور في الملف، وممنوع أسماء أنظمة داخلية أو أسماء موظفين. من 3 إلى 5 جمل قصيرة، والعنصر النائب الوحيد المسموح: [اسم العميل] في العربي و[Customer name] في الإنجليزي.
-- voice: سكربت صوتي مفصل ومبسط بالعامية المصرية السهلة، مدة إلقائه من دقيقتين لتلات دقايق تقريباً (حوالي 300 إلى 420 كلمة). جمل قصيرة وكلمات بسيطة كأنك بتشرح لزميل مش عارف المشروع، من غير مصطلحات معقدة (لو لازم مصطلح اشرحه في نفس الجملة)، وبدون رموز أو إيموجي أو أقواس أو جداول. يغطي بالترتيب وبتفصيل: 1) نبذة عن المشروع أو الـCR ورقمه وصاحبه وحالته. 2) الوضع كان إيه قبل التغيير ومشكلته. 3) إيه اللي هيتغير بالضبط خطوة خطوة والأنظمة المتأثرة. 4) المواعيد والاعتماديات المهمة. 5) تأثيره على العميل ورحلته وعلى البزنس. 6) أهم المخاطر ونقاط القلق والألم من وجهة نظر الـCX. 7) جملة ختام فيها المطلوب أو الخطوة الجاية. اعتمد فقط على الملف ولا تخترع أرقاماً أو تواريخ، واكتب الأرقام والتواريخ بطريقة سهلة النطق.
+- voice: ${VOICE}
 `}
 const $=id=>document.getElementById(id);let row={};
 function loadCfg(){for(const k of['prov','model']){const v=localStorage.getItem('cx_'+k)||sessionStorage.getItem('cx_'+k);if(v)$(k).value=v}const keep=localStorage.getItem('cx_keysave')==='1';let kk=sessionStorage.getItem('cx_key')||'';if(keep){kk=localStorage.getItem('cx_key')||kk}else{const old=localStorage.getItem('cx_key');if(old&&!kk){kk=old;sessionStorage.setItem('cx_key',old)}localStorage.removeItem('cx_key')}$('keysave').checked=keep;if(kk)$('key').value=kk}
@@ -200,7 +212,7 @@ async function run(){
   Lst('sla',o.sla,x=>'<div style="margin:3px 0">• <b>'+esc(x.item||'')+'</b> - '+esc(x.state||'')+': '+esc(x.detail||'')+'</div>');
   Lst('repeats',o.repeats,x=>'<div style="margin:3px 0">• <b>'+esc(x.customer||'')+'</b> ('+esc(String(x.count??''))+') : '+esc(x.detail||'')+'</div>');
   $('cmp2').innerText=o.compare||'';$('wk').value=o.weekly||'';
-  row=o.row||{};custom=o.custom||{};drawCust();$('vs').value=o.voice||'';draw();
+  row=o.row||{};custom=o.custom||{};drawCust();$('vs').value=voiceClean(o.voice||'');vsCount();draw();
   THEMES=Array.isArray(o.themes)?o.themes:[];DUPES=Array.isArray(o.dupes)?o.dupes:[];PRIO=Array.isArray(o.priority)?o.priority:[];ACTS=Array.isArray(o.actions)?o.actions:[];drawThemes();drawPrio();snap();drawMove();drawDQ();drawActs();
   const rp=o.reply||{};$('rpA').value=rp.ar||'';$('rpE').value=rp.en||'';drawKPI();if(plan().exact){st('مراجعة الشرايح وضبطها...');try{await refit()}catch(e){}}st('تم. راجع الحقول.')
  }catch(e){st('خطأ: '+e.message)}finally{$('go').disabled=false}}
@@ -236,11 +248,17 @@ async function docBlob(L){const RT=L==='ar';const txt=(RT?$('anA'):$('anE')).inn
  return Packer.toBlob(new Document({creator:'CX CR Analyzer',title:RT?'تحليل CR':'CR Analysis',sections:[{children:kids}]}))}
 async function dlDoc(L){try{st('...');dl(await docBlob(L),'analysis-'+L+'.docx');st('تم')}catch(e){st('خطأ: '+e.message)}}
 function cpTab(){navigator.clipboard.writeText(vals().join('\t'));st('تم النسخ')}
-function speak(){stopS();const u=new SpeechSynthesisUtterance($('vs').value);u.lang='ar-EG';const v=speechSynthesis.getVoices().find(v=>v.lang==='ar-EG')||speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u)}
+function voiceClean(s){let t=String(s||'');t=t.replace(/```[\s\S]*?```/g,' ');t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'');t=t.replace(/[#*_`>|~]+/g,' ');t=t.replace(/[\[\]{}()<>]/g,' ');t=t.replace(/^[\s•\-–—]*(\d+|[٠-٩]+)[.)\-]\s*/gm,'');t=t.replace(/[ \t]{2,}/g,' ').replace(/\s*\n\s*/g,'\n').replace(/\n{2,}/g,'\n').trim();return t}
+function vsCount(){const n=($('vs').value.match(/[\u0600-\u06FF]+/g)||[]).length;const s=Math.round(n/2.2);$('vsN').textContent=n?('عدد الكلمات: '+n+' — وقت الإلقاء التقريبي: '+s+' ثانية'+(s>95?' (أطول من ٩٠ ثانية، قصّره)':(s<55?' (أقصر من ٦٠ ثانية)':''))):''}
+function speak(){stopS();const u=new SpeechSynthesisUtterance($('vs').value);u.lang='ar-EG';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}
+function dlTxt(){const t=$('vs').value.trim();if(!t){st('مفيش سكربت');return}dl(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}),'cr-voice-script.txt');st('تم')}
 function stopS(){speechSynthesis.cancel()}
 async function mp3(){try{if($('prov').value!=='openai')throw new Error('ملف الصوت يحتاج مفتاح OpenAI. استخدم تشغيل الصوت من المتصفح.');st('توليد الصوت...');
- const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify({model:'tts-1',voice:'alloy',input:$('vs').value})});
- if(!r.ok)throw new Error(r.status);dl(await r.blob(),'cx-voice.mp3');st('تم')}catch(e){st('خطأ: '+e.message)}}
+ const txt=$('vs').value.trim();if(!txt)throw new Error('مفيش سكربت');
+ const body=m=>({model:m,voice:'onyx',response_format:'mp3',input:txt,...(m==='gpt-4o-mini-tts'?{instructions:'اتكلم مصري طبيعي بصوت راجل، زي حد بيشرح لزميله في اجتماع، بسرعة عادية.'}:{})});
+ const call=async m=>{const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify(body(m))});if(!r.ok)throw new Error(r.status);return r.blob()};
+ let b;try{b=await call('gpt-4o-mini-tts')}catch(e){b=await call('tts-1')}
+ dl(b,'cx-voice.mp3');st('تم')}catch(e){st('خطأ: '+e.message)}}
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
 async function follow(){try{st('...');$('fa').textContent=await(async()=>{const o=await llm('أجب بالعربية اعتماداً على نص الملف والجدول الحالي فقط، وبدون تخمين. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالجدول:'+JSON.stringify(row)+'\nالطلب: '+$('q').value);return parseJ(o).answer})();st('')}catch(e){st('خطأ: '+e.message)}}
 
