@@ -250,6 +250,7 @@ async function dlDoc(L){try{st('...');dl(await docBlob(L),'analysis-'+L+'.docx')
 function cpTab(){navigator.clipboard.writeText(vals().join('\t'));st('تم النسخ')}
 function voiceClean(s){let t=String(s||'');t=t.replace(/```[\s\S]*?```/g,' ');t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'');t=t.replace(/[#*_`>|~]+/g,' ');t=t.replace(/[\[\]{}()<>]/g,' ');t=t.replace(/^[\s•\-–—]*(\d+|[٠-٩]+)[.)\-]\s*/gm,'');t=t.replace(/[ \t]{2,}/g,' ').replace(/\s*\n\s*/g,'\n').replace(/\n{2,}/g,'\n').trim();return t}
 function vsCount(){const n=($('vs').value.match(/[\u0600-\u06FF]+/g)||[]).length;const s=Math.round(n/2.2);$('vsN').textContent=n?('عدد الكلمات: '+n+' — وقت الإلقاء التقريبي: '+s+' ثانية'+(s>95?' (أطول من ٩٠ ثانية، قصّره)':(s<55?' (أقصر من ٦٠ ثانية)':''))):''}
+function pickVoice(){const vs=speechSynthesis.getVoices()||[];const male=/maged|majed|naayf|tarik|tariq|hamed|hamid|omar|khalid|ahmed|adel|saleh|yasser|mohamed|\bmale\b/i;const ar=vs.filter(v=>/^ar/i.test(v.lang));return ar.find(v=>/^ar-eg/i.test(v.lang)&&male.test(v.name))||ar.find(v=>male.test(v.name))||ar.find(v=>/^ar-eg/i.test(v.lang))||ar[0]||null}
 function speak(){stopS();const u=new SpeechSynthesisUtterance($('vs').value);u.lang='ar-EG';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}
 function dlTxt(){const t=$('vs').value.trim();if(!t){st('مفيش سكربت');return}dl(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}),'cr-voice-script.txt');st('تم')}
 function stopS(){speechSynthesis.cancel()}
