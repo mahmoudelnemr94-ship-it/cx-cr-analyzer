@@ -750,6 +750,7 @@ function p8show(){
 function p8labels(lang){
  return lang==='ar'?{
   title:'نظرة عامة على طلبات التغيير',
+  chip:'طلبات التغيير CR',
   sub:'الشيت: {sheet} — {rows} صف و{cols} عمود',
   rows:'صف',cols:'عمود',cat:'أعمدة قابلة للرسم',empty:'خانة فاضية',emptyV:'(فاضي)',
   overview:'نظرة عامة',dist:'التوزيع',tableT:'أول صفوف من الأعمدة المهمة',
@@ -757,6 +758,7 @@ function p8labels(lang){
   src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده',chartTitle:function(n){return 'التوزيع: '+n}
  }:{
   title:'CX CR Overview',
+  chip:'CX CR Overview',
   sub:'Sheet: {sheet} — {rows} rows, {cols} columns',
   rows:'Rows',cols:'Columns',cat:'Categorical columns',empty:'Empty cells',emptyV:'(empty)',
   overview:'Overview',dist:'Distribution',tableT:'First rows of the key columns',
@@ -774,58 +776,78 @@ async function p8build(){
  try{
   const lang=P8LANG==='ar'?'ar':'en';
   const T=p8labels(lang);
+  const RT=lang==='ar';
   const sh=P8.sheets[P8.idx],s8=P8.stats,catCols=p8chartCols(),tCols=p8tableCols();
-  const BG='0F1B2D',CARD='162A45',ACC='22D3EE',FG='E8EEF7',MUT='BCD2EA',LINE='2C4A73';
+  const P='5C2D92',P2='7030A0',GR='DDDDDD',LI='F6F3F8',TX='595959',WH='FFFFFF';
+  const FT='Tw Cen MT',FB='Arial';
   const p=new PptxGenJS();
   p.layout='LAYOUT_16x9';p.title=T.title+' — '+sh.name;p.author='CX CR Analyzer';
-  if(lang==='ar')p.rtlMode=true;
-  const al=lang==='ar'?'right':'left';
-  const RT=lang==='ar';
-  const R=o=>Object.assign({fontFace:'Arial',align:al,rtlMode:RT},o);
-  // 1) title
-  const s1=p.addSlide();s1.background={color:BG};
-  s1.addText(T.title,R({x:0.6,y:1.8,w:8.8,h:1,fontSize:34,bold:true,color:ACC,align:'center'}));
-  s1.addText(T.sub.replace('{sheet}',sh.name).replace('{rows}',p8fm(s8.n)).replace('{cols}',String(sh.cols||P8.head.length)),R({x:0.7,y:2.95,w:8.6,h:0.9,fontSize:16,color:FG,align:'center'}));
-  s1.addText(T.src+': '+P8.fname+'  ·  '+T.gen+' '+new Date().toLocaleDateString('en-GB'),R({x:0.7,y:4.25,w:8.6,h:0.5,fontSize:11,color:MUT,align:'center'}));
-  deck.push('Title — '+T.title+' ('+sh.name+', '+s8.n+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+')');
-  // 2) overview
-  const s2=p.addSlide();s2.background={color:BG};
-  s2.addText(T.overview,R({x:0.5,y:0.3,w:9,h:0.6,fontSize:24,bold:true,color:ACC}));
+  if(RT)p.rtlMode=true;
+  const al=RT?'right':'left';
+  const R=o=>Object.assign({fontFace:FB,align:al},o);
+  let n=0;
+  const newSlide=function(){n++;const sl=p.addSlide();sl.background={color:WH};return sl};
+  const footer=function(sl){
+   sl.addShape(p.ShapeType.rect,{x:0,y:5.34,w:10,h:0.29,fill:{color:P},line:{color:P}});
+   sl.addImage({data:WE_BADGE,x:RT?9.24:0.26,y:5.12,w:0.5,h:0.5});
+   sl.addText(String(n),{x:RT?0.18:9.22,y:5.34,w:0.6,h:0.29,fontSize:11,bold:true,color:WH,align:'center',valign:'middle',fontFace:FB});
+  };
+  const chip=function(sl,text){
+   const w=Math.min(6.4,Math.max(2.0,String(text).length*0.085+0.75));
+   sl.addShape(p.ShapeType.roundRect,{x:RT?9.58-w:0.42,y:0.3,w:w,h:0.42,fill:{color:GR},line:{color:GR},rectRadius:0.06});
+   sl.addText(text,{x:RT?9.58-w+0.14:0.56,y:0.3,w:w-0.28,h:0.42,fontSize:13,bold:true,color:P,align:RT?'right':'left',valign:'middle',fontFace:FT});
+  };
+  const bigTitle=function(sl,text){sl.addText(text,{x:0.42,y:0.9,w:9.16,h:0.7,fontSize:26,bold:true,color:P,align:al,fontFace:FT})};
+  const note=function(sl,text){sl.addText(text,R({x:0.42,y:4.9,w:9.16,h:0.3,fontSize:8.5,color:TX}))};
+  // 1) cover
+  const s1=newSlide();
+  s1.addShape(p.ShapeType.rect,{x:RT?-1.5:5.3,y:-1.7,w:6.2,h:9.2,rotate:RT?-16:16,fill:{color:LI},line:{color:LI}});
+  s1.addImage({data:WE_LOGO,x:RT?6.95:0.75,y:2.05,w:2.3,h:2.3*131/382});
+  s1.addText(T.title,{x:RT?0.65:3.55,y:1.45,w:5.85,h:1.55,fontSize:30,bold:true,color:P,align:al,valign:'middle',fontFace:FT});
+  s1.addText(T.sub.replace('{sheet}',sh.name).replace('{rows}',p8fm(s8.n)).replace('{cols}',String(sh.cols||P8.head.length)),{x:RT?0.65:3.55,y:3.05,w:5.85,h:0.85,fontSize:15,color:TX,align:al,fontFace:FB});
+  s1.addText(T.src+': '+P8.fname+'  ·  '+T.gen+' '+new Date().toLocaleDateString('en-GB'),{x:RT?0.65:3.55,y:3.95,w:5.85,h:0.4,fontSize:10,color:TX,align:al,fontFace:FB});
+  footer(s1);
+  deck.push('Cover — '+T.title+' ('+sh.name+', '+s8.n+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+')');
+  // 2) numbers
+  const s2=newSlide();chip(s2,T.chip);bigTitle(s2,T.overview);
   const boxes=[[T.rows,p8fm(s8.n)],[T.cols,String(sh.cols||P8.head.length)],[T.cat,String(s8.cols.filter(c=>c.categorical).length)],[T.empty,p8fm(s8.cols.reduce((a,c)=>a+c.empty,0))]];
-  boxes.forEach((b,i)=>{const x=0.5+i*2.3;
-   s2.addShape(p.ShapeType.roundRect,{x:x,y:1.05,w:2.05,h:1.05,fill:{color:CARD},line:{color:LINE},rectRadius:0.08});
-   s2.addText(b[1],{x:x,y:1.1,w:2.05,h:0.55,fontSize:22,bold:true,color:ACC,align:'center',fontFace:'Arial'});
-   s2.addText(b[0],{x:x,y:1.65,w:2.05,h:0.4,fontSize:11,color:MUT,align:'center',fontFace:'Arial'});
+  boxes.forEach(function(b,i){
+   const w=2.15,gap=0.22;
+   const x=RT?(10-0.42-w)-i*(w+gap):0.42+i*(w+gap);
+   s2.addShape(p.ShapeType.roundRect,{x:x,y:1.8,w:w,h:1.15,fill:{color:LI},line:{color:LI},rectRadius:0.08});
+   s2.addText(b[1],{x:x,y:1.9,w:w,h:0.55,fontSize:24,bold:true,color:P,align:'center',fontFace:FT});
+   s2.addText(b[0],{x:x,y:2.45,w:w,h:0.4,fontSize:11,color:TX,align:'center',fontFace:FB});
   });
   const topLines=[];
-  catCols.slice(0,4).forEach(c=>{const v=c.vals[0];if(v)topLines.push(c.name+': '+v.label+' ('+p8fm(v.count)+')')});
-  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,breakLine:true,color:FG,fontSize:14}})),R({x:0.6,y:2.3,w:8.8,h:2.4,valign:'top'}));
-  deck.push('Overview — '+p8fm(s8.n)+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+', '+s8.cols.filter(c=>c.categorical).length+' '+T.cat);
-  // 3..) one chart per categorical column
-  catCols.forEach(c=>{
-   const sl=p.addSlide();sl.background={color:BG};
-   sl.addText(T.chartTitle(c.name),R({x:0.5,y:0.28,w:9,h:0.6,fontSize:22,bold:true,color:ACC}));
-   const top=c.vals.slice(0,10),rest=c.vals.slice(10).reduce((a,v)=>a+v.count,0);
-   const labels=top.map(v=>v.label==='(empty)'?T.emptyV:v.label),values=top.map(v=>v.count);
+  catCols.slice(0,4).forEach(function(c){const v=c.vals[0];if(v)topLines.push(c.name+': '+v.label+' ('+p8fm(v.count)+')')});
+  if(topLines.length)s2.addText(topLines.map(function(t){return {text:t,options:{bullet:{code:'25AA'},breakLine:true,color:TX,fontSize:14,fontFace:FB}}}),R({x:0.42,y:3.2,w:9.16,h:1.7,valign:'top'}));
+  footer(s2);
+  deck.push('Numbers — '+p8fm(s8.n)+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+', '+s8.cols.filter(c=>c.categorical).length+' '+T.cat);
+  // 3..) charts
+  catCols.forEach(function(c){
+   const sl=newSlide();chip(sl,T.chip);bigTitle(sl,T.chartTitle(c.name));
+   const top=c.vals.slice(0,10),rest=c.vals.slice(10).reduce(function(a,v){return a+v.count},0);
+   const labels=top.map(function(v){return v.label==='(empty)'?T.emptyV:v.label}),values=top.map(function(v){return v.count});
    if(rest>0){labels.push(T.other);values.push(rest)}
-   sl.addChart(p.ChartType.bar,[{name:c.name,labels:labels,values:values}],{x:0.5,y:1.0,w:9,h:4.5,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisLabelColor:MUT,dataLabelColor:FG,dataLabelFontSize:10,chartColors:['22D3EE'],valGridLine:{color:LINE,style:'dash'}});
-   sl.addText(T.src+': '+sh.name+' · '+p8fm(s8.n)+' '+T.rows,R({x:0.5,y:5.55,w:9,h:0.35,fontSize:9,color:MUT}));
+   sl.addChart(p.ChartType.bar,[{name:c.name,labels:labels,values:values}],{x:0.45,y:1.75,w:9.1,h:3.15,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:11,catAxisLabelColor:TX,valAxisLabelColor:TX,dataLabelColor:P,dataLabelFontSize:10,chartColors:[P],valGridLine:{color:GR,style:'solid'},border:{pt:0,color:WH}});
+   note(sl,T.src+': '+sh.name+' · '+p8fm(s8.n)+' '+T.rows);
+   footer(sl);
    deck.push('Chart — '+c.name+' ('+c.distinct+' values, top '+top.length+(rest>0?' + '+T.other:'')+')');
   });
   // table
   const nrows=Math.min(12,P8.rows.length);
-  const sT=p.addSlide();sT.background={color:BG};
-  sT.addText(T.tableT+' — '+nrows+' '+T.rows,R({x:0.4,y:0.28,w:9.2,h:0.6,fontSize:22,bold:true,color:ACC}));
+  const sT=newSlide();chip(sT,T.chip);bigTitle(sT,T.tableT);
   if(tCols.length&&nrows){
-   const hdr=tCols.map(c=>({text:c.name,options:{bold:true,color:ACC,fill:{color:'1D3A5F'},fontSize:10,fontFace:'Arial',align:RT?'right':'left'}}));
-   const body=P8.rows.slice(0,nrows).map(r=>tCols.map(c=>{const v=p8norm((r||[])[c.ci]);return {text:(v||T.emptyV).slice(0,55),options:{color:FG,fontSize:9,fontFace:'Arial',align:RT?'right':'left'}}}));
-   sT.addTable([hdr].concat(body),{x:0.35,y:0.95,w:9.3,colW:tCols.map(()=>9.3/tCols.length),border:{pt:0.5,color:LINE},valign:'middle',autoPage:false});
-   deck.push('Table — '+nrows+' '+T.rows+' × '+tCols.length+' '+T.cols+' ('+tCols.map(c=>c.name).join(', ')+')');
+   const hdr=tCols.map(function(c){return {text:c.name,options:{bold:true,color:WH,fill:{color:P},fontSize:10,fontFace:FB,align:RT?'right':'left'}}});
+   const body=P8.rows.slice(0,nrows).map(function(r){return tCols.map(function(c){const v=p8norm((r||[])[c.ci]);return {text:(v||T.emptyV).slice(0,55),options:{color:TX,fontSize:9,fontFace:FB,align:RT?'right':'left'}}})});
+   sT.addTable([hdr].concat(body),{x:0.42,y:1.75,w:9.16,colW:tCols.map(function(){return 9.16/tCols.length}),border:{pt:0.5,color:GR},valign:'middle',autoPage:false,rowH:0.24});
+   deck.push('Table — '+nrows+' '+T.rows+' × '+tCols.length+' '+T.cols+' ('+tCols.map(function(c){return c.name}).join(', ')+')');
   }
   // closing
-  const sE=p.addSlide();sE.background={color:BG};
-  sE.addText(T.close,R({x:0.6,y:2.15,w:8.8,h:0.9,fontSize:30,bold:true,color:ACC,align:'center'}));
-  sE.addText(T.closeSub,R({x:0.8,y:3.1,w:8.4,h:1,fontSize:13,color:MUT,align:'center'}));
+  const sE=newSlide();chip(sE,T.chip);
+  sE.addText(T.close,{x:0.6,y:2.2,w:8.8,h:0.9,fontSize:32,bold:true,color:P,align:'center',fontFace:FT});
+  sE.addText(T.closeSub,{x:0.9,y:3.15,w:8.2,h:1,fontSize:13,color:TX,align:'center',fontFace:FB});
+  footer(sE);
   deck.push('Closing — '+T.close);
   const fn='cx-'+String(sh.name).replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')+'-'+lang+'.pptx';
   await p.writeFile({fileName:fn});
