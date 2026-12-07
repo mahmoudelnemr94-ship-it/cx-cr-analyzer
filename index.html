@@ -18,13 +18,15 @@ button:disabled{opacity:.5}textarea{width:100%;box-sizing:border-box}
 .tw{overflow:auto}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #2c4a73;padding:4px;min-width:110px}
 th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background:#244a78;outline:1px solid #22d3ee}
 #st{color:#facc15}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:min(92vw,640px);background:#0b2233;border:1px solid #22d3ee;color:#e8eef7;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.65;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;z-index:9999;text-align:center}
+#toast.on{display:block}
 #demoBar{background:#7c2d12;color:#ffe4c7;border-bottom:2px solid #f59e0b;padding:9px 12px;font-size:13px;line-height:1.7}
 #demoBar b{color:#fde68a}
 .disc{background:#132a44;border:1px solid #2c4a73;border-right:3px solid #22d3ee;border-radius:6px;padding:7px 9px;margin:7px 0;font-size:12px;line-height:1.75;color:#bcd2ea}
 .disc b{color:#7dd3fc}
 #keysaveWrap{display:flex;align-items:flex-start;gap:7px;margin:9px 0;font-size:12px;color:#bcd2ea;cursor:pointer;line-height:1.6}#keysaveWrap input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0 0}
 @media (max-width:700px){body{padding:8px}h1{font-size:20px;line-height:1.4}.c{padding:8px}input,select,textarea{max-width:100%;box-sizing:border-box}input[size]{width:100%}button{margin:2px 0}.disc{font-size:11.5px}#demoBar{font-size:12px;padding:8px 10px}#qnav a{display:inline-block;margin:2px 0 2px 10px}}
-</style></head><body><div id="demoBar" role="note"><b>نسخة تجريبية (بيانات تجريبية)</b> — اللي بيظهر هنا من غير ملفك بيانات وهمية للتجربة. ارفع ملفك الحقيقي عشان تشتغل على بياناتك.</div><div class="w">
+</style></head><body><div id="demoBar" role="note"><b>نسخة تجريبية (بيانات تجريبية)</b> — اللي بيظهر هنا من غير ملفك بيانات وهمية للتجربة. ارفع ملفك الحقيقي عشان تشتغل على بياناتك.</div><div id="toast" role="status" aria-live="polite"></div><div class="w">
 <h1>محلل ملفات المشروعات وطلبات التغيير (CX)</h1>
 <div class="c"><b>1) إعدادات الذكاء الاصطناعي</b> (المفتاح بيتخزن في المتصفح ده بس — ومبيتبعتش لأي جهة غير المزوّد اللي تختاره)<br>
 <select id="prov"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
@@ -51,7 +53,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b> <small>(كلام بيتقال لزميل في الاجتماع، من ٦٠ لـ٩٠ ثانية — تقدر تعدله قبل ما تبعته)</small>
 <textarea id="vs" rows="10" oninput="vsCount()"></textarea>
 <div id="vsN" style="font-size:12px;color:#bcd2ea;margin:4px 0"></div>
-<button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button><button onclick="dlTxt()">تنزيل السكربت كنص</button></div>
+<button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button id="mp3b" onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button><button onclick="dlTxt()">تنزيل السكربت كنص</button></div>
 <div class="c" id="c5"><b class="tt">المهمة 5: الكونسرنز (CX Concerns)</b> <small>(أي عدد، اسطر مرقمة، تقدر تعدل وتضيف وتحذف)</small><textarea id="cn" rows="8"></textarea><button onclick="cp('cn')">نسخ الكونسرنز</button></div>
 <div class="c" id="c6"><b class="tt">المهمة 6: صيغة الإيميل</b> <small>(حط اسم المستلم وبعدين انسخ)</small><br>
 <input id="rn" placeholder="اسم المستلم" size="22"><button onclick="setName()">ضع الاسم في الإيميل</button>
@@ -148,7 +150,9 @@ ${cs.length?'- custom: كائن مفاتيحه عناوين الأقسام ال�
 const $=id=>document.getElementById(id);let row={};
 function loadCfg(){for(const k of['prov','model']){const v=localStorage.getItem('cx_'+k)||sessionStorage.getItem('cx_'+k);if(v)$(k).value=v}const keep=localStorage.getItem('cx_keysave')==='1';let kk=sessionStorage.getItem('cx_key')||'';if(keep){kk=localStorage.getItem('cx_key')||kk}else{const old=localStorage.getItem('cx_key');if(old&&!kk){kk=old;sessionStorage.setItem('cx_key',old)}localStorage.removeItem('cx_key')}$('keysave').checked=keep;if(kk)$('key').value=kk}
 function saveCfg(){const keep=$('keysave').checked;for(const k of['prov','model'])localStorage.setItem('cx_'+k,$(k).value);sessionStorage.setItem('cx_key',$('key').value);if(keep){localStorage.setItem('cx_key',$('key').value);localStorage.setItem('cx_keysave','1');st('تم الحفظ — المفتاح محفوظ في المتصفح')}else{localStorage.removeItem('cx_key');localStorage.setItem('cx_keysave','0');st('تم الحفظ للجلسة دي بس — المفتاح هيتمسح لما تقفل الصفحة')}}
-function st(s){$('st').textContent=s}
+let _toastT=null;
+function toast(s){const t=$('toast');if(!t)return;clearTimeout(_toastT);if(!s){t.className='';t.textContent='';return}t.textContent=s;t.className='on';_toastT=setTimeout(()=>{t.className='';},10000)}
+function st(s){$('st').textContent=s;toast(s)}
 async function extract(file){
  const n=file.name.toLowerCase(),buf=await file.arrayBuffer();
  if(n.endsWith('.pdf')){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -250,16 +254,40 @@ async function dlDoc(L){try{st('...');dl(await docBlob(L),'analysis-'+L+'.docx')
 function cpTab(){navigator.clipboard.writeText(vals().join('\t'));st('تم النسخ')}
 function voiceClean(s){let t=String(s||'');t=t.replace(/```[\s\S]*?```/g,' ');t=t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,'');t=t.replace(/[#*_`>|~]+/g,' ');t=t.replace(/[\[\]{}()<>]/g,' ');t=t.replace(/^[\s•\-–—]*(\d+|[٠-٩]+)[.)\-]\s*/gm,'');t=t.replace(/[ \t]{2,}/g,' ').replace(/\s*\n\s*/g,'\n').replace(/\n{2,}/g,'\n').trim();return t}
 function vsCount(){const n=($('vs').value.match(/[\u0600-\u06FF]+/g)||[]).length;const s=Math.round(n/2.2);$('vsN').textContent=n?('عدد الكلمات: '+n+' — وقت الإلقاء التقريبي: '+s+' ثانية'+(s>95?' (أطول من ٩٠ ثانية، قصّره)':(s<55?' (أقصر من ٦٠ ثانية)':''))):''}
-function pickVoice(){const vs=speechSynthesis.getVoices()||[];const male=/maged|majed|naayf|tarik|tariq|hamed|hamid|omar|khalid|ahmed|adel|saleh|yasser|mohamed|\bmale\b/i;const ar=vs.filter(v=>/^ar/i.test(v.lang));return ar.find(v=>/^ar-eg/i.test(v.lang)&&male.test(v.name))||ar.find(v=>male.test(v.name))||ar.find(v=>/^ar-eg/i.test(v.lang))||ar[0]||null}
-function speak(){stopS();const u=new SpeechSynthesisUtterance($('vs').value);u.lang='ar-EG';const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}speechSynthesis.speak(u)}
-function dlTxt(){const t=$('vs').value.trim();if(!t){st('مفيش سكربت');return}dl(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}),'cr-voice-script.txt');st('تم')}
-function stopS(){speechSynthesis.cancel()}
-async function mp3(){try{if($('prov').value!=='openai')throw new Error('ملف الصوت يحتاج مفتاح OpenAI. استخدم تشغيل الصوت من المتصفح.');st('توليد الصوت...');
- const txt=$('vs').value.trim();if(!txt)throw new Error('مفيش سكربت');
- const body=m=>({model:m,voice:'onyx',response_format:'mp3',input:txt,...(m==='gpt-4o-mini-tts'?{instructions:'اتكلم مصري طبيعي بصوت راجل، زي حد بيشرح لزميله في اجتماع، بسرعة عادية.'}:{})});
- const call=async m=>{const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify(body(m))});if(!r.ok)throw new Error(r.status);return r.blob()};
- let b;try{b=await call('gpt-4o-mini-tts')}catch(e){b=await call('tts-1')}
- dl(b,'cx-voice.mp3');st('تم')}catch(e){st('خطأ: '+e.message)}}
+function pickVoice(list){const vs=list||speechSynthesis.getVoices()||[];const male=/maged|majed|naayf|tarik|tariq|hamed|hamid|omar|khalid|ahmed|adel|saleh|yasser|mohamed|\bmale\b/i;const ar=vs.filter(v=>/^ar/i.test(v.lang));return ar.find(v=>/^ar-eg/i.test(v.lang)&&male.test(v.name))||ar.find(v=>male.test(v.name))||ar.find(v=>/^ar-eg/i.test(v.lang))||ar[0]||null}
+async function allVoices(){let v=speechSynthesis.getVoices()||[];if(v.length)return v;
+ await new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;clearTimeout(t);r()};const t=setTimeout(f,1200);try{speechSynthesis.addEventListener('voiceschanged',f,{once:true})}catch(e){f()}});
+ return speechSynthesis.getVoices()||[]}
+async function speak(){stopS();const txt=$('vs').value.trim();
+ if(!txt){st('مفيش سكربت في الخانة. حلّل ملف الأول أو الصق السكربت هنا.');return}
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){st('المتصفح ده مش بيدعم تشغيل الصوت. نزّل ملف صوتي (OpenAI) أو نزّل السكربت كنص وسجّله بصوتك.');return}
+ const vs=await allVoices();const ar=vs.filter(v=>/^ar/i.test(v.lang));
+ if(!ar.length){st('المتصفح على الجهاز ده مفيهوش صوت عربي، فالتشغيل هيطلع صوت غلط مش مفهوم. نزّل ملف صوتي (OpenAI) أو نزّل السكربت كنص وسجّله بصوتك.');return}
+ const u=new SpeechSynthesisUtterance(txt);const v=pickVoice(vs);if(v){u.voice=v;u.lang=v.lang}else u.lang='ar-EG';
+ u.onend=()=>st('خلص التشغيل.');u.onerror=e=>st('المتصفح وقف التشغيل: '+((e&&e.error)||'سبب غير معروف'));
+ st('بيتشغل بصوت '+(v?v.name:'المتصفح الافتراضي')+'...');speechSynthesis.speak(u)}
+function dlTxt(){const t=$('vs').value.trim();
+ if(!t){st('مفيش سكربت في الخانة. حلّل ملف الأول أو الصق السكربت هنا.');return}
+ dl(new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'}),'cr-voice-script.txt');
+ st('اتنزّل ملف cr-voice-script.txt. تقدر تفتحه وتسجّله بصوتك.')}
+function stopS(){speechSynthesis.cancel();st('اتوقف.')}
+async function mp3(){const b=$('mp3b'),old=b?b.textContent:'';
+ try{
+  if($('prov').value!=='openai'){st('ملف الصوت بيتعمل بمفتاح OpenAI. حوّل المزوّد لـ OpenAI في «1) إعدادات الذكاء الاصطناعي» فوق، أو استخدم «تشغيل الصوت».');return}
+  const key=$('key').value.trim();
+  if(!key){st('محتاج مفتاح OpenAI الأول. الزقه في خانة API key في «1) إعدادات الذكاء الاصطناعي» فوق الصفحة، اضغط حفظ، وبعدين اضغط الزرار ده تاني.');return}
+  const txt=$('vs').value.trim();
+  if(!txt){st('مفيش سكربت في الخانة. حلّل ملف الأول أو الصق السكربت هنا.');return}
+  if(b){b.disabled=true;b.textContent='جولّد الصوت...'}
+  st('جاري توليد الصوت...');
+  const body=m=>({model:m,voice:'onyx',response_format:'mp3',input:txt,...(m==='gpt-4o-mini-tts'?{instructions:'اتكلم مصري طبيعي بصوت راجل، زي حد بيشرح لزميله في اجتماع، بسرعة عادية.'}:{})});
+  const call=async m=>{const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(body(m))});
+   if(!r.ok){let e;if(r.status===401||r.status===403)e=new Error('المفتاح غلط أو الرصيد خلص. راجع المفتاح في «1) إعدادات الذكاء الاصطناعي» فوق.');else if(r.status===429)e=new Error('المفتاح وصل لحد الاستخدام المسموح (429). استنى شوية وجرب تاني.');else e=new Error('توليد الصوت فشل ('+r.status+')');e.status=r.status;throw e}
+   return r.blob()};
+  let blob;try{blob=await call('gpt-4o-mini-tts')}catch(e){if(e.status===401||e.status===403)throw e;blob=await call('tts-1')}
+  dl(blob,'cx-voice.mp3');st('اتنزّل ملف الصوت cx-voice.mp3');
+ }catch(e){st('خطأ: '+e.message)}
+ finally{if(b){b.disabled=false;b.textContent=old||'تنزيل ملف صوتي (OpenAI)'}}}
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
 async function follow(){try{st('...');$('fa').textContent=await(async()=>{const o=await llm('أجب بالعربية اعتماداً على نص الملف والجدول الحالي فقط، وبدون تخمين. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالجدول:'+JSON.stringify(row)+'\nالطلب: '+$('q').value);return parseJ(o).answer})();st('')}catch(e){st('خطأ: '+e.message)}}
 
