@@ -25,6 +25,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 .disc{background:#132a44;border:1px solid #2c4a73;border-right:3px solid #22d3ee;border-radius:6px;padding:7px 9px;margin:7px 0;font-size:12px;line-height:1.75;color:#bcd2ea}
 .disc b{color:#7dd3fc}
 #keysaveWrap{display:flex;align-items:flex-start;gap:7px;margin:9px 0;font-size:12px;color:#bcd2ea;cursor:pointer;line-height:1.6}#keysaveWrap input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0 0}
+.p8lang{background:#0f1b2d;color:#e8eef7;border:1px solid #2c4a73;padding:8px 18px;border-radius:8px;font-weight:bold;margin:3px;cursor:pointer}.p8lang.on{background:#22d3ee;color:#04202b;border-color:#22d3ee}
 @media (max-width:700px){body{padding:8px}h1{font-size:20px;line-height:1.4}.c{padding:8px}input,select,textarea{max-width:100%;box-sizing:border-box}input[size]{width:100%}button{margin:2px 0}.disc{font-size:11.5px}#demoBar{font-size:12px;padding:8px 10px}#qnav a{display:inline-block;margin:2px 0 2px 10px}}
 </style></head><body><div id="demoBar" role="note"><b>نسخة تجريبية (بيانات تجريبية)</b> — اللي بيظهر هنا من غير ملفك بيانات وهمية للتجربة. ارفع ملفك الحقيقي عشان تشتغل على بياناتك.</div><div id="toast" role="status" aria-live="polite"></div><div class="w">
 <h1>محلل ملفات المشروعات وطلبات التغيير (CX)</h1>
@@ -101,18 +102,27 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div style="margin:6px 0"><input id="cn2" placeholder="اسم العميل" size="22"><button onclick="setCust()">ضع اسم العميل</button></div>
 <h4>العربي</h4><textarea id="rpA" rows="7"></textarea><button onclick="cp('rpA')">نسخ الرد العربي</button>
 <h4>English</h4><textarea id="rpE" dir="ltr" rows="7"></textarea><button onclick="cp('rpE')">Copy English reply</button></div>
+<div class="c" id="c19"><b class="tt">المهمة 8: عرض PowerPoint من شيت Excel</b> <small>(ارفع شيت، اختار الشيت اللي تحبه، وهنطلعلك عرض PowerPoint بأرقام الشيت نفسه — والأرقام كلها محسوبة من البيانات)</small>
+<div style="margin:6px 0">ارفع الشيت (.xlsx / .xls / .csv): <input id="p8file" type="file" accept=".xlsx,.xls,.csv" onchange="p8file(this)"></div>
+<div id="p8info" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
+<div id="p8sheets" style="margin:6px 0"></div>
+<div style="margin:8px 0 4px">لغة العرض:
+<button type="button" id="p8en" class="p8lang on" aria-pressed="true" onclick="p8lang('en')">English</button><button type="button" id="p8ar" class="p8lang" aria-pressed="false" onclick="p8lang('ar')">عربي</button></div>
+<div style="margin:4px 0"><button id="p8go" onclick="p8build()">تنزيل عرض PowerPoint</button></div>
+<div id="p8sum" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
+</div>
 <div id="cust"></div><div class="c" id="c4"><b class="tt">المهمة 4: المتابعة</b> هل تريد تعديل أي حقل أو تصدير بصيغة معينة أو توليد ملف صوتي أو استفسار عن نقطة؟
 <br><input id="q" size="50" placeholder="اكتب طلب التعديل أو الاستفسار"><button onclick="follow()">إرسال</button><div id="fa" class="exp" style="white-space:pre-wrap"></div></div>
 </div>
 <script>
 const DEF=["Product","System","CR NU.","Project /CR","Description","Assigned","CR status","current activity","Start date","Last update","CX notify","Notification date","Impact on customer / Business","Journey","(Governance Topic)","CX Concern","Related cr","reason of delay/cancellation","Pain point","Document Upload","Segment","Comment 1","Comment 2","Comment 3","Comment 4","Reply"];
 let COLS=JSON.parse(localStorage.getItem('cx_cols')||'null')||DEF.slice();
-let SEC=JSON.parse(localStorage.getItem('cx_sec')||'null')||[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1}];
+let SEC=JSON.parse(localStorage.getItem('cx_sec')||'null')||[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1},{id:'c19',on:1}];
 let custom={};for(const id of['c5','c6','c7'])if(!SEC.some(x=>x.id===id))SEC.splice(SEC.findIndex(x=>x.id==='c4')+1||SEC.length,0,{id,on:1});
 const upg8=!SEC.some(x=>x.id==='c8');
 for(const id of['c8','c9','c10','c11'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 if(upg8)SEC.forEach(x=>{if(x.id==='c7')x.on=1});
-for(const id of['c12','c13','c14','c15','c16','c17','c18'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
+for(const id of['c12','c13','c14','c15','c16','c17','c18','c19'])if(!SEC.some(x=>x.id===id))SEC.push({id,on:1});
 function plan(){const N=parseInt(($('nsl')||{}).value);if(!(N>0))return{exact:false,agenda:true,thanks:true,C:Infinity};
  const ag=N>=8,th=N>=2;return{exact:true,N,agenda:ag,thanks:th,C:Math.max(0,N-1-(th?1:0)-(ag?1:0))}}
 const VOICE=`سكربت فويس واحد بيتقال لزميل في الاجتماع، هدفه إن اللي قدامك يفهم الموضوع كله من غير ما يرجع للملف. الفويس بيتبعت للتيم زي ما هو، فاكتبه للنطق مش للقراءة.
@@ -309,12 +319,12 @@ async function mp3(){const b=$('mp3b'),old=b?b.textContent:'';
 async function ssearch(){try{if(!$('sq').value.trim())return;st('...');const o=await llm('أجب بالعربية اعتماداً على نص الملف فقط وبدون تخمين. ابحث بالمعنى وليس بالكلمة الحرفية، وارجع كل البنود المطابقة لطلب المستخدم مرقمة، مع ذكر رقم أو اسم كل بند من الملف. لو لا يوجد ما يطابق قل ذلك. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالطلب: '+$('sq').value);$('sa').innerText=parseJ(o).answer||'';st('')}catch(e){st('خطأ: '+e.message)}}
 async function follow(){try{st('...');$('fa').textContent=await(async()=>{const o=await llm('أجب بالعربية اعتماداً على نص الملف والجدول الحالي فقط، وبدون تخمين. أعد JSON: {"answer":"..."}','الملف:\n'+$('txt').value+'\nالجدول:'+JSON.stringify(row)+'\nالطلب: '+$('q').value);return parseJ(o).answer})();st('')}catch(e){st('خطأ: '+e.message)}}
 
-const BT={c17:'المهمة 17: مؤشرات سريعة',c18:'المهمة 18: رد للعميل',c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة'};
+const BT={c17:'المهمة 17: مؤشرات سريعة',c18:'المهمة 18: رد للعميل',c12:'المهمة 12: الثيمات',c13:'المهمة 13: الأولوية RICE',c14:'المهمة 14: جودة البيانات',c15:'المهمة 15: حركة الثيمات',c16:'المهمة 16: متابعة الإغلاق',c11:'المهمة 11: لوحة المدير',c8:'المهمة 8: Power BI',c9:'المهمة 9: تقرير التحليل',c10:'المهمة 10: الاستنتاجات',c7:'المهمة 7: عرض PowerPoint',c5:'المهمة 5: الكونسرنز',c6:'المهمة 6: صيغة الإيميل',c1:'المهمة 1: الشرح الكامل',c2:'جدول الأعمدة',c3:'المهمة 3: سكربت الفويس',c4:'المهمة 4: المتابعة',c19:'المهمة 8: عرض PowerPoint من شيت Excel'};
 function render(){
  $('mcols').innerHTML=COLS.map((c,i)=>`<div><input value="${esc(c).replace(/"/g,'&quot;')}" size="26" onchange="renCol(${i},this.value)"> <button onclick="mvCol(${i},-1)">↑</button><button onclick="mvCol(${i},1)">↓</button><button onclick="delCol(${i})" style="background:#f87171">حذف</button></div>`).join('');
  $('msec').innerHTML=SEC.map((x,i)=>`<div>${x.custom?esc(x.title):BT[x.id]} ${x.on?'':'(محذوف)'} <button onclick="togSec(${i})">${x.custom?'حذف':(x.on?'حذف':'استرجاع')}</button></div>`).join('');
  for(const x of SEC)if(!x.custom)$(x.id).style.display=x.on?'':'none';
- const NL={c17:'المؤشرات',c18:'رد العميل',c12:'الثيمات',c13:'الأولوية',c14:'جودة البيانات',c15:'حركة الثيمات',c16:'الإغلاق',c1:'الشرح',c2:'الجدول',c3:'الفويس',c5:'الكونسرنز',c6:'الإيميل',c7:'PowerPoint',c8:'Power BI',c9:'التحليل',c10:'الاستنتاجات',c11:'لوحة المدير',c4:'المتابعة'};
+ const NL={c17:'المؤشرات',c18:'رد العميل',c12:'الثيمات',c13:'الأولوية',c14:'جودة البيانات',c15:'حركة الثيمات',c16:'الإغلاق',c1:'الشرح',c2:'الجدول',c3:'الفويس',c5:'الكونسرنز',c6:'الإيميل',c7:'PowerPoint',c8:'Power BI',c9:'التحليل',c10:'الاستنتاجات',c11:'لوحة المدير',c4:'المتابعة',c19:'PowerPoint من شيت'};
  $('qnav').innerHTML=SEC.filter(x=>!x.custom&&x.on&&NL[x.id]).map(x=>'<a href="#'+x.id+'" style="color:#22d3ee;margin-left:10px">'+NL[x.id]+'</a>').join('');
  const hid=SEC.map((x,i)=>({x,i})).filter(o=>!o.x.custom&&!o.x.on);
  $('hnote').innerHTML=hid.length?('في أقسام مخفية: '+hid.map(o=>'<b>'+BT[o.x.id]+'</b> <button onclick="togSec('+o.i+')">استرجاع</button>').join(' '))+'<br><small>(الإخفاء والاسترجاع بيتعمل برضه من خانة تخصيص الأعمدة والأقسام فوق)</small>':'';
@@ -457,7 +467,7 @@ function buildPptx(L){
  p._total=1+(showAgenda?1:0)+sl2.length+(showThanks?1:0);
  return p}
 async function dlPptx(L){try{if(!slides.length)throw new Error('حلّل ملف الأول عشان تتولد الشرائح');const n=(String(row['CR NU.']||'cr').replace(/[^\w\-]+/g,'_')||'cr');if(plan().exact){st('مراجعة الشرايح وضبطها على '+plan().N+'...');try{await refit()}catch(e){}}const pp=buildPptx(L);await pp.writeFile({fileName:'CX-'+n+'-'+L+'.pptx'});const w=plan();st('تم تنزيل الـPowerPoint ('+pp._total+' شريحة'+(w.exact&&pp._total!==w.N?'، المطلوب كان '+w.N+' والمحتوى مش كفاية للوصول للرقم':'')+')')}catch(e){st('خطأ: '+e.message)}}
-function resetCfg(){if(!confirm('رجوع للأعمدة والأقسام الأصلية؟'))return;COLS=DEF.slice();SEC=[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1}];render()}
+function resetCfg(){if(!confirm('رجوع للأعمدة والأقسام الأصلية؟'))return;COLS=DEF.slice();SEC=[{id:'c1',on:1},{id:'c2',on:1},{id:'c3',on:1},{id:'c4',on:1},{id:'c5',on:1},{id:'c6',on:1},{id:'c7',on:1},{id:'c8',on:1},{id:'c9',on:1},{id:'c10',on:1},{id:'c11',on:1},{id:'c12',on:1},{id:'c13',on:1},{id:'c14',on:1},{id:'c15',on:1},{id:'c16',on:1},{id:'c17',on:1},{id:'c18',on:1},{id:'c19',on:1}];render()}
 
 /* ===== Tasks 12-16 ===== */
 let THEMES=[],DUPES=[],PRIO=[],ACTS=[];
@@ -630,6 +640,186 @@ function expBacklog(){
  }
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
  dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'cx-backlog.csv');st('تم');
+}
+
+/* ===== المهمة 8: عرض PowerPoint من شيت Excel ===== */
+let P8={wb:null,fname:'',sheets:[],sel:'',idx:-1,head:[],rows:[],stats:null};
+let P8LANG='en';
+function p8lang(l){P8LANG=(l==='ar')?'ar':'en';const e=$('p8en'),a=$('p8ar');if(e){e.className=P8LANG==='en'?'p8lang on':'p8lang';e.setAttribute('aria-pressed',P8LANG==='en')}if(a){a.className=P8LANG==='ar'?'p8lang on':'p8lang';a.setAttribute('aria-pressed',P8LANG==='ar')}}
+function p8norm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim()}
+function p8fm(n){return Number(n||0).toLocaleString('en-US')}
+function p8key(v){const s=p8norm(v);return s?s.toLowerCase():'(empty)'}
+
+async function p8file(inp){
+ const f=inp&&inp.files&&inp.files[0];if(!f)return;
+ st('بقرأ الشيت...');
+ try{
+  const buf=await f.arrayBuffer();
+  const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
+  P8={wb:wb,fname:f.name,sheets:[],sel:'',idx:-1,head:[],rows:[],stats:null};
+  for(const n of wb.SheetNames){
+   const ws=wb.Sheets[n];
+   const aoa=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:false,defval:''});
+   const cols=aoa.reduce((m,r)=>Math.max(m,(r||[]).length),0);
+   const data=aoa.slice(1).filter(r=>(r||[]).some(v=>p8norm(v)!==''));
+   P8.sheets.push({name:n,aoa:aoa,rows:data.length,cols:cols});
+  }
+  if(!P8.sheets.length){st('الملف مفيهوش أي شيت');return}
+  let best=0;P8.sheets.forEach((s,i)=>{if(s.rows*s.cols>P8.sheets[best].rows*P8.sheets[best].cols)best=i});
+  p8pick(best);
+  st('تم قراءة '+P8.sheets.length+' شيت من '+f.name);
+ }catch(e){st('مش قادر أقرأ الملف: '+((e&&e.message)||e))}
+}
+
+function p8pick(i){
+ const s=P8.sheets[i];if(!s)return;
+ P8.idx=i;P8.sel=s.name;
+ const aoa=s.aoa||[];
+ P8.head=(aoa[0]||[]).map(v=>p8norm(v));
+ const width=Math.max(P8.head.length,s.cols||0);
+ for(let k=P8.head.length;k<width;k++)P8.head.push('Column '+(k+1));
+ P8.rows=aoa.slice(1).filter(r=>(r||[]).some(v=>p8norm(v)!==''));
+ P8.stats=p8stats();
+ p8sheets();p8show();
+}
+
+function p8sheets(){
+ $('p8sheets').innerHTML=P8.sheets.map((s,i)=>'<label style="display:inline-block;margin:4px 0 4px 16px;font-size:13px;color:#bcd2ea"><input type="radio" name="p8sh" '+(i===P8.idx?'checked ':'')+'onchange="p8pick('+i+')"> '+esc(s.name)+' <small>('+p8fm(s.rows)+' صف × '+s.cols+' عمود)</small></label>').join('');
+}
+
+function p8stats(){
+ const rows=P8.rows,n=rows.length,head=P8.head;
+ const cols=head.map((h,ci)=>{
+  const map=new Map();let filled=0,numish=0,dateish=0,longs=0;
+  for(const r of rows){
+   const s=p8norm((r||[])[ci]);
+   if(!s){const e=map.get('(empty)')||{label:'(empty)',count:0};e.count++;map.set('(empty)',e);continue}
+   filled++;
+   if(/^-?\d+([.,]\d+)?$/.test(s))numish++;
+   if(/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}/.test(s))dateish++;
+   if(s.length>40)longs++;
+   const k=p8key(s);const o=map.get(k)||{label:s,count:0};o.count++;map.set(k,o);
+  }
+  const vals=[...map.values()].sort((a,b)=>b.count-a.count||String(a.label).localeCompare(String(b.label)));
+  const distinct=vals.filter(v=>v.label!=='(empty)').length;
+  const f=Math.max(1,filled);
+  const categorical=distinct>=2&&distinct<=20&&distinct<=Math.max(2,Math.ceil(n*0.5))&&numish/f<0.5&&dateish/f<0.5&&longs/f<0.4;
+  return {ci:ci,name:h||('Column '+(ci+1)),distinct:distinct,vals:vals,empty:n-filled,categorical:categorical};
+ });
+ return {n:n,cols:cols};
+}
+
+function p8chartCols(){
+ if(!P8.stats)return[];
+ const cats=P8.stats.cols.filter(c=>c.categorical);
+ const want=[/status|حالة/i,/product|منتج/i,/journey|رحلة/i,/activity|نشاط/i,/assigned|مسؤول|مسئول/i,/system|نظام/i];
+ const out=[];
+ for(const re of want){const c=cats.find(x=>re.test(x.name)&&!out.includes(x));if(c&&out.length<4)out.push(c)}
+ for(const c of cats){if(out.length>=4)break;if(!out.includes(c))out.push(c)}
+ return out;
+}
+
+function p8tableCols(){
+ const want=[/^product$/i,/^system$/i,/cr\s*nu/i,/^project/i,/cr\s*status/i,/^assigned/i,/current\s*activity/i,/journey/i];
+ const out=[];
+ for(const re of want){const c=P8.stats.cols.find(x=>re.test(x.name)&&!out.includes(x));if(c&&out.length<5)out.push(c)}
+ if(out.length<3){for(const c of P8.stats.cols){if(out.length>=5)break;if(c.name&&!out.includes(c))out.push(c)}}
+ return out;
+}
+
+function p8show(){
+ const s=P8.sheets[P8.idx]||{},s8=P8.stats;
+ if(!s8){$('p8info').textContent='';$('p8sum').textContent='';return}
+ const cats=s8.cols.filter(c=>c.categorical);
+ const cc=p8chartCols();
+ $('p8info').innerHTML='الشيت المختار: <b>'+esc(s.name)+'</b> — '+p8fm(s8.n)+' صف، '+(s.cols||0)+' عمود.';
+ $('p8sum').innerHTML='أعمدة تنفع للرسم: <b>'+cats.length+'</b>'+(cats.length?' — '+cats.slice(0,8).map(c=>esc(c.name)+' ('+c.distinct+')').join('، '):'')+'<br>الشرائح اللي هتتعمل: عنوان + نظرة عامة + '+cc.length+' شريحة رسم + جدول + شكر.';
+}
+
+function p8labels(lang){
+ return lang==='ar'?{
+  title:'نظرة عامة على طلبات الـCR',
+  sub:'الشيت: {sheet} — {rows} صف و{cols} عمود',
+  rows:'صف',cols:'عمود',cat:'أعمدة قابلة للرسم',empty:'خانة فاضية',
+  overview:'نظرة عامة',dist:'التوزيع',tableT:'أول صفوف من الأعمدة المهمة',
+  close:'شكرًا',closeSub:'كل الأرقام في العرض ده محسوبة من الشيت المذكور في شريحة العنوان. أي رقم مش موجود في الشيت مش موجود هنا.',
+  src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده'
+ }:{
+  title:'CX CR Overview',
+  sub:'Sheet: {sheet} — {rows} rows, {cols} columns',
+  rows:'Rows',cols:'Columns',cat:'Categorical columns',empty:'Empty cells',
+  overview:'Overview',dist:'Distribution',tableT:'First rows of the key columns',
+  close:'Thank you',closeSub:'Every number in this deck is computed from the sheet named on the title slide. Nothing here is invented.',
+  src:'Source',gen:'Generated',other:'Other'
+ };
+}
+
+async function p8build(){
+ if(!P8.stats||!P8.sheets.length){st('ارفع شيت Excel الأول');return}
+ const btn=$('p8go'),old=btn.textContent;
+ btn.disabled=true;btn.textContent='بجهّز العرض...';
+ const deck=[];
+ try{
+  const lang=P8LANG==='ar'?'ar':'en';
+  const T=p8labels(lang);
+  const sh=P8.sheets[P8.idx],s8=P8.stats,catCols=p8chartCols(),tCols=p8tableCols();
+  const BG='0F1B2D',CARD='162A45',ACC='22D3EE',FG='E8EEF7',MUT='BCD2EA',LINE='2C4A73';
+  const p=new PptxGenJS();
+  p.layout='LAYOUT_16x9';p.title=T.title+' — '+sh.name;p.author='CX CR Analyzer';
+  if(lang==='ar')p.rtlMode=true;
+  const al=lang==='ar'?'right':'left';
+  const R=o=>Object.assign({fontFace:'Arial',align:al},o);
+  // 1) title
+  const s1=p.addSlide();s1.background={color:BG};
+  s1.addText(T.title,R({x:0.6,y:1.8,w:8.8,h:1,fontSize:34,bold:true,color:ACC,align:'center'}));
+  s1.addText(T.sub.replace('{sheet}',sh.name).replace('{rows}',p8fm(s8.n)).replace('{cols}',String(sh.cols||P8.head.length)),R({x:0.7,y:2.95,w:8.6,h:0.9,fontSize:16,color:FG,align:'center'}));
+  s1.addText(T.src+': '+P8.fname+'  ·  '+T.gen+' '+new Date().toLocaleDateString('en-GB'),R({x:0.7,y:4.25,w:8.6,h:0.5,fontSize:11,color:MUT,align:'center'}));
+  deck.push('Title — '+T.title+' ('+sh.name+', '+s8.n+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+')');
+  // 2) overview
+  const s2=p.addSlide();s2.background={color:BG};
+  s2.addText(T.overview,R({x:0.5,y:0.3,w:9,h:0.6,fontSize:24,bold:true,color:ACC}));
+  const boxes=[[T.rows,p8fm(s8.n)],[T.cols,String(sh.cols||P8.head.length)],[T.cat,String(s8.cols.filter(c=>c.categorical).length)],[T.empty,p8fm(s8.cols.reduce((a,c)=>a+c.empty,0))]];
+  boxes.forEach((b,i)=>{const x=0.5+i*2.3;
+   s2.addShape(p.ShapeType.roundRect,{x:x,y:1.05,w:2.05,h:1.05,fill:{color:CARD},line:{color:LINE},rectRadius:0.08});
+   s2.addText(b[1],{x:x,y:1.1,w:2.05,h:0.55,fontSize:22,bold:true,color:ACC,align:'center',fontFace:'Arial'});
+   s2.addText(b[0],{x:x,y:1.65,w:2.05,h:0.4,fontSize:11,color:MUT,align:'center',fontFace:'Arial'});
+  });
+  const topLines=[];
+  catCols.slice(0,4).forEach(c=>{const v=c.vals[0];if(v)topLines.push(c.name+': '+v.label+' ('+p8fm(v.count)+')')});
+  if(topLines.length)s2.addText(topLines.map(t=>({text:t,options:{bullet:true,color:FG,fontSize:13}})),R({x:0.6,y:2.4,w:8.8,h:2.6}));
+  deck.push('Overview — '+p8fm(s8.n)+' '+T.rows+', '+(sh.cols||P8.head.length)+' '+T.cols+', '+s8.cols.filter(c=>c.categorical).length+' '+T.cat);
+  // 3..) one chart per categorical column
+  catCols.forEach(c=>{
+   const sl=p.addSlide();sl.background={color:BG};
+   sl.addText(c.name+' — '+T.dist,R({x:0.5,y:0.28,w:9,h:0.6,fontSize:22,bold:true,color:ACC}));
+   const top=c.vals.slice(0,10),rest=c.vals.slice(10).reduce((a,v)=>a+v.count,0);
+   const labels=top.map(v=>v.label),values=top.map(v=>v.count);
+   if(rest>0){labels.push(T.other);values.push(rest)}
+   sl.addChart(p.ChartType.bar,[{name:c.name,labels:labels,values:values}],{x:0.5,y:1.0,w:9,h:4.5,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisLabelColor:MUT,dataLabelColor:FG,dataLabelFontSize:10,chartColors:['22D3EE'],valGridLine:{color:LINE,style:'dash'}});
+   sl.addText(T.src+': '+sh.name+' · '+p8fm(s8.n)+' '+T.rows,R({x:0.5,y:5.55,w:9,h:0.35,fontSize:9,color:MUT}));
+   deck.push('Chart — '+c.name+' ('+c.distinct+' values, top '+top.length+(rest>0?' + '+T.other:'')+')');
+  });
+  // table
+  const nrows=Math.min(12,P8.rows.length);
+  const sT=p.addSlide();sT.background={color:BG};
+  sT.addText(T.tableT+' — '+nrows+' '+T.rows,R({x:0.4,y:0.28,w:9.2,h:0.6,fontSize:22,bold:true,color:ACC}));
+  if(tCols.length&&nrows){
+   const hdr=tCols.map(c=>({text:c.name,options:{bold:true,color:ACC,fill:{color:'1D3A5F'},fontSize:10,fontFace:'Arial'}}));
+   const body=P8.rows.slice(0,nrows).map(r=>tCols.map(c=>{const v=p8norm((r||[])[c.ci]);return {text:(v||'(empty)').slice(0,55),options:{color:FG,fontSize:9,fontFace:'Arial'}}}));
+   sT.addTable([hdr].concat(body),{x:0.35,y:0.95,w:9.3,colW:tCols.map(()=>9.3/tCols.length),border:{pt:0.5,color:LINE},valign:'middle',autoPage:false});
+   deck.push('Table — '+nrows+' '+T.rows+' × '+tCols.length+' '+T.cols+' ('+tCols.map(c=>c.name).join(', ')+')');
+  }
+  // closing
+  const sE=p.addSlide();sE.background={color:BG};
+  sE.addText(T.close,R({x:0.6,y:2.15,w:8.8,h:0.9,fontSize:30,bold:true,color:ACC,align:'center'}));
+  sE.addText(T.closeSub,R({x:0.8,y:3.1,w:8.4,h:1,fontSize:13,color:MUT,align:'center'}));
+  deck.push('Closing — '+T.close);
+  const fn='cx-'+String(sh.name).replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')+'-'+lang+'.pptx';
+  await p.writeFile({fileName:fn});
+  window.__p8deck={file:fn,slides:deck};
+  st('العرض جاهز: '+fn+' ('+deck.length+' شرائح)');
+ }catch(e){st('مش قادر أعمل العرض: '+((e&&e.message)||e))}
+ finally{btn.disabled=false;btn.textContent=old}
 }
 
 loadCfg();render();drawSlides();drawMove();drawDQ();drawKPI();
