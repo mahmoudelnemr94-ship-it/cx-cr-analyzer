@@ -26,6 +26,11 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 .disc b{color:#7dd3fc}
 #keysaveWrap{display:flex;align-items:flex-start;gap:7px;margin:9px 0;font-size:12px;color:#bcd2ea;cursor:pointer;line-height:1.6}#keysaveWrap input{flex:0 0 auto;width:16px;height:16px;margin:2px 0 0 0}
 .p8lang{background:#0f1b2d;color:#e8eef7;border:1px solid #2c4a73;padding:8px 18px;border-radius:8px;font-weight:bold;margin:3px;cursor:pointer}.p8lang.on{background:#22d3ee;color:#04202b;border-color:#22d3ee}
+.p8btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.p8btn{background:#0f1b2d;color:#e8eef7;border:1px solid #2c4a73;padding:11px 16px;border-radius:8px;font-weight:bold;margin:0;cursor:pointer;flex:1 1 210px;max-width:100%;line-height:1.5;font-size:14px}
+.p8btn.p8des{background:#5C2D92;border-color:#7030A0;color:#fff}
+.p8btn.p8std{background:#0f1b2d;border-color:#22d3ee;color:#7dd3fc}
+.p8btn:disabled{opacity:.6}
 @media (max-width:700px){body{padding:8px}h1{font-size:20px;line-height:1.4}.c{padding:8px}input,select,textarea{max-width:100%;box-sizing:border-box}input[size]{width:100%}button{margin:2px 0}.disc{font-size:11.5px}#demoBar{font-size:12px;padding:8px 10px}#qnav a{display:inline-block;margin:2px 0 2px 10px}}
 </style></head><body><div id="demoBar" role="note"><b>نسخة تجريبية (بيانات تجريبية)</b> — اللي بيظهر هنا من غير ملفك بيانات وهمية للتجربة. ارفع ملفك الحقيقي عشان تشتغل على بياناتك.</div><div id="toast" role="status" aria-live="polite"></div><div class="w">
 <h1>محلل ملفات المشروعات وطلبات التغيير (CX)</h1>
@@ -109,7 +114,7 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div id="p8sheets" style="margin:6px 0"></div>
 <div style="margin:8px 0 4px">لغة العرض:
 <button type="button" id="p8ar" class="p8lang on" aria-pressed="true" onclick="p8lang('ar')">عربي</button><button type="button" id="p8en" class="p8lang" aria-pressed="false" onclick="p8lang('en')">English</button></div>
-<div style="margin:4px 0"><button id="p8go" onclick="p8build()">تنزيل عرض PowerPoint</button></div>
+<div class="p8btns"><button type="button" id="p8go" class="p8btn p8des" onclick="p8run('design')">العرض المصمم (٧ شرائح)</button><button type="button" id="p8go2" class="p8btn p8std" onclick="p8run('std')">PowerPoint عادي للتعديل</button></div>
 <div id="p8sum" style="font-size:13px;color:#bcd2ea;line-height:1.8"></div>
 </div>
 <div id="cust"></div><div class="c" id="c4"><b class="tt">المهمة 4: المتابعة</b> هل تريد تعديل أي حقل أو تصدير بصيغة معينة أو توليد ملف صوتي أو استفسار عن نقطة؟
@@ -744,7 +749,7 @@ function p8show(){
  const cats=s8.cols.filter(c=>c.categorical);
  const cc=p8chartCols();
  $('p8info').innerHTML='الشيت المختار: <b>'+esc(s.name)+'</b> — '+p8fm(s8.n)+' صف، '+(s.cols||0)+' عمود.';
- $('p8sum').innerHTML='أعمدة تنفع للرسم: <b>'+cats.length+'</b>'+(cats.length?' — '+cats.slice(0,8).map(c=>esc(c.name)+' ('+c.distinct+')').join('، '):'')+'<br>الشرائح اللي هتتعمل: عنوان + نظرة عامة + '+cc.length+' شريحة رسم + جدول + شكر.';
+ $('p8sum').innerHTML='أعمدة تنفع للرسم: <b>'+cats.length+'</b>'+(cats.length?' — '+cats.slice(0,8).map(c=>esc(c.name)+' ('+c.distinct+')').join('، '):'')+'<br>العرض المصمم: عنوان + رقم كبير + رقم كبير + مقارنة + رسم واحد + جدول + شكر.<br>العرض العادي: نظرة عامة + رسم لكل عمود + جدول + شكر.';
 }
 
 function p8labels(lang){
@@ -755,7 +760,15 @@ function p8labels(lang){
   rows:'صف',cols:'عمود',cat:'أعمدة قابلة للرسم',empty:'خانة فاضية',emptyV:'(فاضي)',
   overview:'نظرة عامة',dist:'التوزيع',tableT:'أول صفوف من الأعمدة المهمة',
   close:'شكرًا',closeSub:'كل الأرقام في العرض ده محسوبة من الشيت المذكور في شريحة العنوان. أي رقم مش موجود في الشيت مش موجود هنا.',
-  src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده',chartTitle:function(n){return 'التوزيع: '+n}
+  src:'المصدر',gen:'تاريخ الإنشاء',other:'غير كده',chartTitle:function(n){return 'التوزيع: '+n},
+  totalLabel:'إجمالي الطلبات',fromSheet:function(n,c){return 'الشيت فيه '+c+' عمود'},
+  shareOf:function(l){return 'من الطلبات '+l},of:function(a,b){return a+' من '+b},
+  shareSub:function(a,b){return 'من أصل '+b+' طلب في الشيت'},
+  doneLabel:'خلصت',restLabel:'لسه مفتوحة',
+  cmpHead:'فيه طلبات لسه مفتوحة أكتر من اللي خلصت',
+  chartHead:function(l){return 'أغلب الطلبات في حالة '+l},
+  tableHead:'عينة من الصفوف',tableSub:function(n){return 'أول '+n+' صف من الأعمدة المهمة'},
+  markLabel:'أرقام الشيت'
  }:{
   title:'CX CR Overview',
   chip:'CX CR Overview',
@@ -763,14 +776,176 @@ function p8labels(lang){
   rows:'Rows',cols:'Columns',cat:'Categorical columns',empty:'Empty cells',emptyV:'(empty)',
   overview:'Overview',dist:'Distribution',tableT:'First rows of the key columns',
   close:'Thank you',closeSub:'Every number in this deck is computed from the sheet named on the title slide. Nothing here is invented.',
-  src:'Source',gen:'Generated',other:'Other',chartTitle:function(n){return n+' — Distribution'}
+  src:'Source',gen:'Generated',other:'Other',chartTitle:function(n){return n+' — Distribution'},
+  totalLabel:'Total requests',fromSheet:function(n,c){return 'From sheet '+n+' — '+c+' columns'},
+  shareOf:function(l){return 'of requests are '+l},of:function(a,b){return a+' of '+b},
+  shareSub:function(a,b){return a+' of '+b+' requests'},
+  doneLabel:'Finished',restLabel:'Still open',
+  cmpHead:'More open than finished',
+  chartHead:function(l){return 'Most requests are '+l},
+  tableHead:'A sample of the rows',tableSub:function(n){return 'First '+n+' rows of the key columns'},
+  markLabel:'The numbers'
  };
 }
 
-async function p8build(){
+async function p8build_design(){
  if(!P8.stats||!P8.sheets.length){st('ارفع شيت Excel الأول');return}
  if(!P8.stats.n){st('الشيت ده مفيهوش صفوف بيانات، فمفيش أرقام تتحسب.');return}
  const btn=$('p8go'),old=btn.textContent;
+ btn.disabled=true;btn.textContent='بجهّز العرض...';
+ const deck=[];
+ try{
+  const lang=P8LANG==='ar'?'ar':'en';
+  const T=p8labels(lang);
+  const RT=lang==='ar';
+  const sh=P8.sheets[P8.idx],s8=P8.stats,N=s8.n,catCols=p8chartCols(),tCols=p8tableCols();
+  const P='5C2D92',P2='7030A0',GR='DDDDDD',LI='F6F3F8',TX='595959',WH='FFFFFF';
+  const FT='Tw Cen MT',FB='Arial';
+  const p=new PptxGenJS();
+  p.layout='LAYOUT_16x9';p.title=T.title+' — '+sh.name;p.author='CX CR Analyzer';
+  if(RT)p.rtlMode=true;
+  const al=RT?'right':'left';
+  const R=o=>Object.assign({fontFace:FB,align:al},o);
+  let n=0;
+  const newSlide=function(){n++;const sl=p.addSlide();sl.background={color:WH};return sl};
+  const footer=function(sl){
+   sl.addShape(p.ShapeType.rect,{x:0,y:5.34,w:10,h:0.29,fill:{color:P},line:{color:P}});
+   sl.addImage({data:WE_BADGE,x:RT?9.24:0.26,y:5.12,w:0.5,h:0.5});
+   sl.addText(String(n),{x:RT?0.18:9.22,y:5.34,w:0.6,h:0.29,fontSize:11,bold:true,color:WH,align:'center',valign:'middle',fontFace:FB});
+  };
+  const chip=function(sl,text){
+   const w=Math.min(6.4,Math.max(2.2,String(text).length*0.13+0.7));
+   sl.addShape(p.ShapeType.roundRect,{x:RT?9.58-w:0.42,y:0.3,w:w,h:0.42,fill:{color:GR},line:{color:GR},rectRadius:0.06});
+   sl.addText(text,{x:RT?9.58-w+0.14:0.56,y:0.3,w:w-0.28,h:0.42,fontSize:13,bold:true,color:P,align:RT?'right':'left',valign:'middle',fontFace:FT});
+  };
+  // section marks: lavender tile holding a real shape, so nothing can fall back to a stray letter
+  const markTile=function(sl){
+   const x=8.98;
+   sl.addShape(p.ShapeType.roundRect,{x:x,y:1.15,w:0.52,h:0.52,fill:{color:LI},line:{color:LI},rectRadius:0.1});
+   return x;
+  };
+  const markBars=function(sl){ // three rising bars: a chart
+   const x=markTile(sl);
+   [[0.16,0.13],[0.25,0.21],[0.34,0.30]].forEach(function(v){
+    sl.addShape(p.ShapeType.rect,{x:x+v[0],y:1.52-v[1],w:0.07,h:v[1],fill:{color:P},line:{color:P}});
+   });
+  };
+  const markSplit=function(sl){ // one long bar over one short bar: a comparison
+   const x=markTile(sl);
+   sl.addShape(p.ShapeType.roundRect,{x:RT?x+0.40-0.30:x+0.12,y:1.30,w:0.30,h:0.09,fill:{color:P},line:{color:P},rectRadius:0.045});
+   sl.addShape(p.ShapeType.roundRect,{x:RT?x+0.40-0.18:x+0.12,y:1.44,w:0.18,h:0.09,fill:{color:P2},line:{color:P2},rectRadius:0.045});
+  };
+  const markGrid=function(sl){ // a 3x3 dot grid: a table
+   const x=markTile(sl);
+   [0.10,0.23,0.36].forEach(function(dx){[0.10,0.23,0.36].forEach(function(dy){
+    sl.addShape(p.ShapeType.ellipse,{x:x+dx,y:1.15+dy,w:0.06,h:0.06,fill:{color:P},line:{color:P}});
+   })});
+  };
+  const headline=function(sl,text){
+   sl.addText(text,{x:RT?0.9:0.72,y:1.02,w:7.9,h:0.78,fontSize:25,bold:true,color:P,align:al,valign:'middle',fontFace:FT});
+  };
+  const subline=function(sl,text){sl.addText(text,R({x:0.72,y:1.85,w:8.4,h:0.4,fontSize:13,color:TX}))};
+  const note=function(sl,text){sl.addText(text,R({x:RT?0.42:0.95,y:4.78,w:8.0,h:0.28,fontSize:8.5,color:TX}))};
+  // 1) cover
+  const s1=newSlide();
+  s1.addShape(p.ShapeType.rect,{x:RT?-1.5:5.3,y:-1.7,w:6.2,h:9.2,rotate:RT?-16:16,fill:{color:LI},line:{color:LI}});
+  s1.addImage({data:WE_LOGO,x:RT?6.95:0.75,y:2.0,w:2.3,h:2.3*131/382});
+  s1.addText(T.title,{x:RT?0.65:3.55,y:1.45,w:5.85,h:1.55,fontSize:32,bold:true,color:P,align:al,valign:'middle',fontFace:FT});
+  s1.addText(T.sub.replace('{sheet}',sh.name).replace('{rows}',p8fm(N)).replace('{cols}',String(sh.cols||P8.head.length)),{x:RT?0.65:3.55,y:3.05,w:5.85,h:0.85,fontSize:15,color:TX,align:al,fontFace:FB});
+  s1.addText(T.src+': '+P8.fname+'  ·  '+T.gen+' '+new Date().toLocaleDateString('en-GB'),{x:RT?0.65:3.55,y:3.95,w:5.85,h:0.4,fontSize:10,color:TX,align:al,fontFace:FB});
+  footer(s1);
+  deck.push('Cover — '+T.title+' ('+sh.name+', '+N+' '+T.rows+')');
+  // 2) big number: how many requests
+  const s2=newSlide();chip(s2,T.chip);
+  s2.addText(p8fm(N),{x:0.9,y:1.5,w:7.2,h:1.8,fontSize:96,bold:true,color:P,align:al,fontFace:FT});
+  s2.addText(T.totalLabel,{x:0.9,y:3.4,w:7.2,h:0.55,fontSize:22,bold:true,color:TX,align:al,fontFace:FT});
+  s2.addText(T.fromSheet(sh.name,String(sh.cols||P8.head.length)),R({x:0.9,y:4.0,w:7.2,h:0.4,fontSize:13,color:TX}));
+  note(s2,T.src+': '+sh.name);
+  s2.addShape(p.ShapeType.rect,{x:RT?6.2:0.9,y:4.5,w:1.9,h:0.09,fill:{color:P2},line:{color:P2}});
+  footer(s2);
+  deck.push('Big number — '+N+' '+T.totalLabel);
+  // 3) big number: the biggest single bucket
+  const statusCol=catCols.filter(function(c){return /status|حالة/i.test(c.name)})[0]||catCols[0];
+  const nonEmpty=statusCol?statusCol.vals.filter(function(v){return v.label!=='(empty)'}):[];
+  const topB=nonEmpty[0];
+  if(topB){
+   const pct=Math.round(topB.count/N*100);
+   const s3=newSlide();chip(s3,T.chip);
+   s3.addText(pct+'%',{x:0.9,y:1.5,w:7.2,h:1.8,fontSize:96,bold:true,color:P,align:al,fontFace:FT});
+   s3.addText(T.shareOf(topB.label),{x:0.9,y:3.4,w:7.2,h:0.55,fontSize:22,bold:true,color:TX,align:al,fontFace:FT});
+   s3.addText(T.shareSub(p8fm(topB.count),p8fm(N)),R({x:0.9,y:4.0,w:7.2,h:0.4,fontSize:13,color:TX}));
+   note(s3,T.src+': '+sh.name+' · '+statusCol.name);
+   s3.addShape(p.ShapeType.roundRect,{x:0.9,y:4.5,w:7.2,h:0.14,fill:{color:LI},line:{color:LI},rectRadius:0.07});
+   s3.addShape(p.ShapeType.roundRect,{x:RT?0.9+(7.2-7.2*pct/100):0.9,y:4.5,w:7.2*pct/100,h:0.14,fill:{color:P},line:{color:P},rectRadius:0.07});
+   footer(s3);
+   deck.push('Big number — '+pct+'% '+topB.label+' ('+topB.count+' of '+N+')');
+  }
+  // 4) comparison: finished vs still open
+  const doneRe=/(finish|done|closed|complete|مكتمل|منته|خلص|تم)/i;
+  const doneB=statusCol?statusCol.vals.filter(function(v){return v.label!=='(empty)'&&doneRe.test(v.label)})[0]:null;
+  const doneC=doneB?doneB.count:0, restC=Math.max(0,N-doneC);
+  if(statusCol&&doneB){
+   const s4=newSlide();chip(s4,T.chip);markSplit(s4);
+   headline(s4,T.cmpHead);
+   const rows4=[[T.doneLabel,doneC,P],[T.restLabel,restC,P2]];
+   const tk={x:RT?0.9:0.72,w:5.9};
+   rows4.forEach(function(r,i){
+    const y=2.4+i*1.2;
+    s4.addText(r[0]+' — '+p8fm(r[1]),{x:tk.x,y:y,w:tk.w,h:0.4,fontSize:16,bold:true,color:TX,align:al,fontFace:FT});
+    s4.addShape(p.ShapeType.roundRect,{x:tk.x,y:y+0.45,w:tk.w,h:0.28,fill:{color:LI},line:{color:LI},rectRadius:0.1});
+    const fw=tk.w*Math.min(1,Math.max(r[1]/Math.max(1,N),0.02));
+    const fx=RT?tk.x+tk.w-fw:tk.x;
+    s4.addShape(p.ShapeType.roundRect,{x:fx,y:y+0.45,w:fw,h:0.28,fill:{color:r[2]},line:{color:r[2]},rectRadius:0.1});
+    const gap=RT?fx-tk.x:(tk.x+tk.w)-(fx+fw);
+    const inside=gap<0.95;
+    const px=inside?(RT?fx+0.08:fx+fw-0.98):(RT?fx-1.0:fx+fw+0.1);
+    s4.addText(Math.round(r[1]/Math.max(1,N)*100)+'%',{x:px,y:y+0.45,w:0.9,h:0.28,fontSize:13,bold:true,color:inside?WH:r[2],align:RT?'right':'left',valign:'middle',fontFace:FT});
+   });
+   footer(s4);
+   deck.push('Comparison — '+doneB.label+' '+doneC+' vs open '+restC);
+  }
+  // 5) one chart, with the finding as the headline
+  if(statusCol&&topB){
+   const s5=newSlide();chip(s5,T.chip);markBars(s5);
+   headline(s5,T.chartHead(topB.label));
+   subline(s5,T.shareSub(p8fm(topB.count),p8fm(N)));
+   let pairs=nonEmpty.slice(0,6).map(function(v){return [v.label==='(empty)'?T.emptyV:v.label,v.count]});
+   pairs.sort(function(a,b){return a[1]-b[1]});
+   s5.addChart(p.ChartType.bar,[{name:statusCol.name,labels:pairs.map(function(x){return x[0]}),values:pairs.map(function(x){return x[1]})}],{x:0.45,y:2.3,w:9.1,h:2.5,barDir:'bar',showValue:true,showLegend:false,catAxisLabelFontSize:11,valAxisLabelFontSize:10,catAxisLabelColor:TX,valAxisLabelColor:TX,dataLabelColor:P,dataLabelFontSize:10,chartColors:[P],valGridLine:{color:GR,style:'solid'},border:{pt:0,color:WH}});
+   note(s5,T.src+': '+sh.name+' · '+statusCol.name);
+   footer(s5);
+   deck.push('Chart — '+statusCol.name+' ('+nonEmpty.length+' values)');
+  }
+  // 6) table, only for the row detail
+  const nrows=Math.min(10,P8.rows.length);
+  if(tCols.length&&nrows){
+   const s6=newSlide();chip(s6,T.chip);markGrid(s6);
+   headline(s6,T.tableHead);
+   subline(s6,T.tableSub(nrows));
+   const hdr=tCols.map(function(c){return {text:c.name,options:{bold:true,color:WH,fill:{color:P},fontSize:10,fontFace:FB,align:RT?'right':'left'}}});
+   const body=P8.rows.slice(0,nrows).map(function(r){return tCols.map(function(c){const v=p8norm((r||[])[c.ci]);return {text:(v||T.emptyV).slice(0,55),options:{color:TX,fontSize:9,fontFace:FB,align:RT?'right':'left'}}})});
+   s6.addTable([hdr].concat(body),{x:0.72,y:2.35,w:8.56,colW:tCols.map(function(){return 8.56/tCols.length}),border:{pt:0.5,color:GR},valign:'middle',autoPage:false,rowH:0.24});
+   footer(s6);
+   deck.push('Table — '+nrows+' '+T.rows+' × '+tCols.length+' '+T.cols);
+  }
+  // 7) closing
+  const sE=newSlide();chip(sE,T.chip);
+  sE.addText(T.close,{x:0.6,y:2.2,w:8.8,h:0.9,fontSize:34,bold:true,color:P,align:'center',fontFace:FT});
+  sE.addText(T.closeSub,{x:0.9,y:3.2,w:8.2,h:1,fontSize:13,color:TX,align:'center',fontFace:FB});
+  footer(sE);
+  deck.push('Closing — '+T.close);
+  const fn='cx-'+String(sh.name).replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')+'-'+lang+'-design.pptx';
+  await p.writeFile({fileName:fn});
+  window.__p8deck={mode:'design',file:fn,slides:deck};
+  st('العرض جاهز: '+fn+' ('+deck.length+' شرائح)');
+ }catch(e){st('مش قادر أعمل العرض: '+((e&&e.message)||e))}
+ finally{btn.disabled=false;btn.textContent=old}
+}
+
+async function p8build_std(){
+ if(!P8.stats||!P8.sheets.length){st('ارفع شيت Excel الأول');return}
+ if(!P8.stats.n){st('الشيت ده مفيهوش صفوف بيانات، فمفيش أرقام تتحسب.');return}
+ const btn=$('p8go2'),old=btn.textContent;
  btn.disabled=true;btn.textContent='بجهّز العرض...';
  const deck=[];
  try{
@@ -853,11 +1028,16 @@ async function p8build(){
   deck.push('Closing — '+T.close);
   const fn='cx-'+String(sh.name).replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')+'-'+lang+'.pptx';
   await p.writeFile({fileName:fn});
-  window.__p8deck={file:fn,slides:deck};
+  window.__p8deck={mode:'std',file:fn,slides:deck};
   st('العرض جاهز: '+fn+' ('+deck.length+' شرائح)');
  }catch(e){st('مش قادر أعمل العرض: '+((e&&e.message)||e))}
  finally{btn.disabled=false;btn.textContent=old}
 }
+
+/* ---- اختيار نوع العرض: المصمم (٧ شرائح) أو الـPowerPoint العادي ---- */
+let P8MODE='design';
+function p8run(mode){P8MODE=(mode==='std')?'std':'design';return p8build()}
+function p8build(){return P8MODE==='std'?p8build_std():p8build_design()}
 
 loadCfg();render();drawSlides();drawMove();drawDQ();drawKPI();
 </script></body></html>
