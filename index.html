@@ -32,6 +32,13 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 .p8btn.p8std{background:#0f1b2d;border-color:#22d3ee;color:#7dd3fc}
 .p8btn:disabled{opacity:.6}
 @media (max-width:700px){body{padding:8px}h1{font-size:20px;line-height:1.4}.c{padding:8px}input,select,textarea{max-width:100%;box-sizing:border-box}input[size]{width:100%}button{margin:2px 0}.disc{font-size:11.5px}#demoBar{font-size:12px;padding:8px 10px}#qnav a{display:inline-block;margin:2px 0 2px 10px}}
+.vsready{background:#132a44;border:1px solid #2c4a73;border-right:3px solid #22d3ee;border-radius:8px;padding:10px 12px;margin:8px 0}
+.vshead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vshead b{color:#7dd3fc;font-size:14px}
+.vsdur{font-size:12px;color:#bcd2ea}
+.vsp p{line-height:2.05;margin:0 0 10px;font-size:14px;color:#e8eef7}
+.vsp p:last-child{margin-bottom:0}
+.vsp p.vsk{color:#7dd3fc;font-weight:bold;font-size:15px;margin-bottom:12px}
 .sumc{background:#0f1b2d;border:1px solid #2c4a73;border-radius:8px;padding:8px 10px;margin:8px 0}
 .sumh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .sumt{white-space:pre-wrap;font-size:13px;line-height:1.9;color:#e8eef7;direction:ltr;text-align:left;font-family:Tahoma,Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -62,7 +69,33 @@ th{background:#1d3a5f;position:sticky;top:0}td[contenteditable]:focus{background
 <div class="c" id="c2"><b class="tt">المهمة 2: جدول الأعمدة</b> (اضغط على أي خانة لتعديلها)<div class="tw"><table id="tb" dir="ltr"></table></div>
 <button onclick="expCSV()">تصدير CSV</button><button onclick="expXLSX()">تصدير Excel</button><button onclick="cpTab()">نسخ صف Tab للصق في Excel</button></div>
 <div class="c" id="c3"><b class="tt">المهمة 3: سكربت الفويس</b> <small>(شرح كامل لزميل في الاجتماع، من دقيقتين لتلات دقايق — تقدر تعدله قبل ما تبعته)</small>
-<textarea id="vs" rows="14" oninput="vsCount()"></textarea>
+<div class="vsready">
+ <div class="vshead"><b>السكريبت الجاهز: تذاكر صيانة مزودي الخدمة</b><span class="vsdur" id="vsDur">مدة التسجيل: 1:48</span></div>
+ <audio id="vsA" preload="none"></audio>
+ <div style="margin-bottom:8px"><button id="vsPlay" onclick="vsPlay()">اسمع الشرح</button><span id="vsT" style="font-size:12px;color:#bcd2ea;margin-right:8px"></span></div>
+ <div class="vsp" dir="rtl">
+<p class="vsk">الطلب رقم 2026-247 SR.</p>
+<p>خليني أقولك الفكرة من الأول.عندنا تذاكر صيانة بتتفتح لمزودي الخدمة، وبتوصل في النظام زي أي تذكرة عادية: مفيش علامة تقول دي تذكرة مزود خدمة، ومفيش اسم للمزود، ومفيش ربط بين الأنظمة اللي شغالة عليها. يعني بدل ما نعرف في ثانية التذكرة دي لمين ومين شغال عليها، بنقعد نسأل ونكلم ناس، والتذكرة بتلف بين ناس مش مسؤولة عنها، وواحد يعيد التوجيه، والعميل قاعد مستني من غير ما حد يقول له حاجة.</p>
+<p>اللي مطلوب بسيط. أول حاجة، نضيف على التذكرة علامة واسم مزود الخدمة، عشان أي حد يفتحها يعرف على طول دي صيانة لمين. تاني حاجة، نربط الأنظمة ببعضها، ويبقى فيه حد واضح للتوجيه: لو التذكرة عدّت الحد، النظام يوقفها عند المسؤول الصح، وتوصل رسالة مفهومة تقول إيه اللي حصل ومين المفروض يتصرف، بدل ما كل واحد يشوفها ويسيبها.</p>
+<p>تالت حاجة، تقرير جديد يخلينا نتابع الطلبات كلها في مكان واحد: كام تذكرة مفتوحة، وكام عدّت الحد، وكام قربت تقفل، بدل ما نفتح كل تذكرة لوحدها. ورابع حاجة، الأمان: البيانات وهي بتنتقل بين الأنظمة تنتقل بطريقة مظبوطة ومحمية، ومحدش يشوفها غير اللي له حق فيها، مش نسخ ولصق في الشات.</p>
+<p>وبالنسبة لنا كـCX، التأثير في تلات حالات: وضوح تتبع الطلب، تقليل الأخطاء في التوجيه، وتحسين تجربة المتابعة مع العميل، عشان العميل يبقى عارف طلبه فين.</p>
+<p>وفي نقطة مهمة: التذاكر المغلقة بتتشيك بعد أربع وعشرين ساعة، ولو محتاجة إعادة فتح، لازم تذكرة جديدة. يعني اللي يقفل تذكرة قبل ما يتأكد إنها خلصت، بيعمل نفس الشغل تاني من الأول، وده وقت ضايع للفريق وللعميل.</p>
+<p>فالمطلب مننا دلوقتي واضح: اعتماد التغيير، ومتابعة تنفيذه لحد ما يشتغل فعلاً.</p>
+ </div>
+</div>
+<textarea id="vs" rows="14" oninput="vsCount()">الطلب رقم 2026-247 SR.
+
+خليني أقولك الفكرة من الأول.عندنا تذاكر صيانة بتتفتح لمزودي الخدمة، وبتوصل في النظام زي أي تذكرة عادية: مفيش علامة تقول دي تذكرة مزود خدمة، ومفيش اسم للمزود، ومفيش ربط بين الأنظمة اللي شغالة عليها. يعني بدل ما نعرف في ثانية التذكرة دي لمين ومين شغال عليها، بنقعد نسأل ونكلم ناس، والتذكرة بتلف بين ناس مش مسؤولة عنها، وواحد يعيد التوجيه، والعميل قاعد مستني من غير ما حد يقول له حاجة.
+
+اللي مطلوب بسيط. أول حاجة، نضيف على التذكرة علامة واسم مزود الخدمة، عشان أي حد يفتحها يعرف على طول دي صيانة لمين. تاني حاجة، نربط الأنظمة ببعضها، ويبقى فيه حد واضح للتوجيه: لو التذكرة عدّت الحد، النظام يوقفها عند المسؤول الصح، وتوصل رسالة مفهومة تقول إيه اللي حصل ومين المفروض يتصرف، بدل ما كل واحد يشوفها ويسيبها.
+
+تالت حاجة، تقرير جديد يخلينا نتابع الطلبات كلها في مكان واحد: كام تذكرة مفتوحة، وكام عدّت الحد، وكام قربت تقفل، بدل ما نفتح كل تذكرة لوحدها. ورابع حاجة، الأمان: البيانات وهي بتنتقل بين الأنظمة تنتقل بطريقة مظبوطة ومحمية، ومحدش يشوفها غير اللي له حق فيها، مش نسخ ولصق في الشات.
+
+وبالنسبة لنا كـCX، التأثير في تلات حالات: وضوح تتبع الطلب، تقليل الأخطاء في التوجيه، وتحسين تجربة المتابعة مع العميل، عشان العميل يبقى عارف طلبه فين.
+
+وفي نقطة مهمة: التذاكر المغلقة بتتشيك بعد أربع وعشرين ساعة، ولو محتاجة إعادة فتح، لازم تذكرة جديدة. يعني اللي يقفل تذكرة قبل ما يتأكد إنها خلصت، بيعمل نفس الشغل تاني من الأول، وده وقت ضايع للفريق وللعميل.
+
+فالمطلب مننا دلوقتي واضح: اعتماد التغيير، ومتابعة تنفيذه لحد ما يشتغل فعلاً.</textarea>
 <div id="vsN" style="font-size:12px;color:#bcd2ea;margin:4px 0"></div>
 <button onclick="speak()">تشغيل الصوت</button><button onclick="stopS()">إيقاف</button><button id="mp3b" onclick="mp3()">تنزيل ملف صوتي (OpenAI)</button><button onclick="dlTxt()">تنزيل السكربت كنص</button></div>
 <div class="c" id="c5"><b class="tt">المهمة 5: الكونسرنز (CX Concerns)</b> <small>(أي عدد، اسطر مرقمة، تقدر تعدل وتضيف وتحذف)</small><textarea id="cn" rows="8"></textarea><button onclick="cp('cn')">نسخ الكونسرنز</button></div>
@@ -654,6 +687,36 @@ function expBacklog(){
  dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'cx-backlog.csv');st('تم');
 }
 
+/* ===== المهمة 3: مشغل السكريبت المسجل ===== */
+let VS_URL='';
+async function vsLoad(){
+ if(VS_URL)return VS_URL;
+ const r=await fetch('audio/voice-task3.b64',{cache:'force-cache'});
+ if(!r.ok)throw new Error('audio '+r.status);
+ const b64=(await r.text()).replace(/\s+/g,'');
+ const bin=atob(b64),u8=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ VS_URL=URL.createObjectURL(new Blob([u8],{type:'audio/ogg'}));
+ const a=$('vsA');a.src=VS_URL;a.load();return VS_URL;
+}
+async function vsPlay(){
+ const a=$('vsA');if(!a)return;
+ if(a.paused){
+  try{ if(!a.getAttribute('src')){st('بجهز الصوت...');await vsLoad();} await a.play(); st(''); }
+  catch(e){ st('الصوت مش متاح هنا. افتح اللينك المنشور وشغّله من هناك.') }
+ } else a.pause();
+}
+function vsState(){
+ const a=$('vsA'),b=$('vsPlay'),t=$('vsT');if(!a||!b)return;
+ b.textContent=a.paused?'اسمع الشرح':'إيقاف مؤقت';
+ if(t)t.textContent=a.paused?'':'بيشتغل الآن';
+ const d=$('vsDur');
+ if(d&&isFinite(a.duration)&&a.duration>0){const s2=Math.floor(a.duration);d.textContent='مدة التسجيل: '+Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')}
+}
+(function(){
+ const a=$('vsA');if(!a)return;
+ a.addEventListener('play',vsState);a.addEventListener('pause',vsState);a.addEventListener('ended',vsState);a.addEventListener('loadedmetadata',vsState);
+})();
 /* ===== المهمة 20: الملخص الجاهز لكل CR ===== */
 const SUMK=[['cr',/^(cr\s*(nu\.?|no\.?|num(ber)?|#)?|رقم\s*ال[ـ\s]*cr)$/i],['project',/project|مشروع/i],['journey',/journey|رحلة/i],['systems',/system|أنظمة|نظام/i],['asis',/as\s*[-_]?\s*is|الحالة\s*الحالية/i],['tobe',/to\s*[-_]?\s*be|الحالة\s*المستهدفة/i],['desc',/description|وصف/i],['status',/status|حالة|ستاتس/i],['activity',/activity|نشاط/i],['start',/start\s*date|start|بداية/i],['last',/last\s*update|update|تحديث/i],['next',/next\s*step|next|خطوة/i]];
 function sumKey(h){const s=String(h||'').replace(/\s+/g,' ').trim();if(!s)return'';for(const k of SUMK)if(k[1].test(s))return k[0];return''}
@@ -1130,5 +1193,5 @@ let P8MODE='design';
 function p8run(mode){P8MODE=(mode==='std')?'std':'design';return p8build()}
 function p8build(){return P8MODE==='std'?p8build_std():p8build_design()}
 
-loadCfg();render();drawSlides();drawMove();drawDQ();drawKPI();drawSum();
+loadCfg();render();drawSlides();drawMove();drawDQ();drawKPI();drawSum();vsCount();vsState();
 </script></body></html>
