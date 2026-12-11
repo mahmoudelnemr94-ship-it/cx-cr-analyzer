@@ -211,6 +211,33 @@ function saveCfg(){const keep=$('keysave').checked;for(const k of['prov','model'
 let _toastT=null;
 function toast(s){const t=$('toast');if(!t)return;clearTimeout(_toastT);if(!s){t.className='';t.textContent='';return}t.textContent=s;t.className='on';_toastT=setTimeout(()=>{t.className='';},10000)}
 function st(s){$('st').textContent=s;toast(s)}
+function csvQuote(s){return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function csvDate(d,z){
+ const p2=x=>String(x).padStart(2,'0');
+ const day=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+ const hasTime=typeof z==='string'&&/\d:\d/.test(z);
+ return hasTime?day+' '+p2(d.getHours())+':'+p2(d.getMinutes()):day;
+}
+function csvCell(cell){
+ if(!cell)return '';
+ if(cell.t==='d'&&cell.v instanceof Date&&!isNaN(cell.v))return csvDate(cell.v,cell.z||'');
+ if(cell.w!=null&&cell.w!=='')return csvQuote(String(cell.w));
+ return csvQuote(cell.v==null?'':String(cell.v));
+}
+function csvOf(ws){
+ const ref=ws&&ws['!ref'];if(!ref)return '';
+ const rng=XLSX.utils.decode_range(ref),out=[];
+ for(let R=rng.s.r;R<=rng.e.r;R++){
+  const row=[];let blank=true;
+  for(let C=rng.s.c;C<=rng.e.c;C++){
+   const cell=ws[XLSX.utils.encode_cell({r:R,c:C})];
+   row.push(csvCell(cell));
+   if(cell&&cell.v!==''&&cell.v!=null)blank=false;
+  }
+  if(!blank)out.push(row.join(','));
+ }
+ return out.join('\n');
+}
 async function extract(file){
  const n=file.name.toLowerCase(),buf=await file.arrayBuffer();
  if(n.endsWith('.pdf')){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -223,7 +250,7 @@ async function extract(file){
    else if(/^H\d$/.test(el.tagName))out.push('\n## '+el.textContent.trim());
    else out.push(el.textContent)}
   const t=out.join('\n').trim();if(!t)throw new Error('الملف مفيهوش نص قابل للقراءة');return t}
- if(/\.(xlsx|xls|csv)$/.test(n)){const wb=XLSX.read(buf);return wb.SheetNames.map(s=>`--- شيت ${s} ---\n`+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join('\n')}
+ if(/\.(xlsx|xls|csv)$/.test(n)){const wb=XLSX.read(buf,{cellDates:true});return wb.SheetNames.map(s=>`--- شيت ${s} ---\n`+csvOf(wb.Sheets[s])).join('\n')}
  if(/\.(png|jpe?g|webp)$/.test(n)){st('قراءة الصورة (OCR)...');return (await Tesseract.recognize(file,'ara+eng')).data.text}
  return new TextDecoder().decode(buf)}
 const ver=n=>(n.match(/(\d+(?:\.\d+)*)/)||[0,'0'])[1].split('.').map(Number);
